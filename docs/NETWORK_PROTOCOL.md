@@ -100,7 +100,7 @@ Payload tipo 0x02:
 El payload mide entre 29 y 262172 bytes. Offset + tamaño no puede exceder el tamaño ofertado. Rechazar transferId distinto, secuencia inesperada u offset no contiguo. Escribir en streaming, nunca acumular el archivo completo en RAM.
 
 ## Discovery UDP
-Magic ASCII FYLINK1 seguido de JSON UTF-8 con deviceId, displayName, platform, tcpPort, protocolMin, protocolMax y nonce aleatorio. Datagrama máximo 1200 bytes. No incluir claves privadas, huellas completas, mensajes, nombres de archivos ni datos personales. El anuncio solo descubre candidatos.
+Magic ASCII FYLINK1 seguido de salto de línea y JSON UTF-8 con deviceId, displayName, platform, tcpPort, protocolMin, protocolMax y nonce aleatorio. Datagrama máximo 1200 bytes. No incluir claves privadas, huellas completas, mensajes, nombres de archivos ni datos personales. El anuncio solo descubre candidatos.
 
 mDNS puede añadirse como adaptador, pero no es requisito. QR/código e IP:puerto son fallbacks obligatorios. Permitir copiar dirección y mostrar diagnóstico si multicast o aislamiento de clientes bloquea discovery.
 
