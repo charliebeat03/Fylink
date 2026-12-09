@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -118,12 +117,16 @@ class FylinkDiscoveredDevice {
           value['tcpPort'] is! int ||
           value['protocolMin'] is! int ||
           value['protocolMax'] is! int ||
-          value['nonce'] is! String) return null;
+          value['nonce'] is! String) {
+        return null;
+      }
       final port = value['tcpPort'] as int;
       if (port < 1 || port > 65535 ||
           (value['protocolMin'] as int) > 1 ||
           (value['protocolMax'] as int) < 1 ||
-          (value['nonce'] as String).isEmpty) return null;
+          (value['nonce'] as String).isEmpty) {
+        return null;
+      }
       return FylinkDiscoveredDevice(
         deviceId: value['deviceId'] as String,
         displayName: value['displayName'] as String,
