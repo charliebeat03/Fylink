@@ -6,22 +6,30 @@ Estado: política de diseño v1. La seguridad real depende de implementación, b
 La LAN y los hotspots no son confiables por defecto. Cualquier dispositivo puede anunciarse, enviar datos malformados o intentar suplantar otro peer. Discovery nunca constituye autenticación.
 
 ## Identidad y canal
-- Cada instalación tendrá identidad criptográfica persistente y clave privada no exportable cuando la plataforma lo permita.
-- TLS 1.2 mínimo; TLS 1.3 cuando esté disponible y se negocie de forma segura.
-- Autenticación mutua TLS con certificados locales autofirmados por instalación. No se consideran confiables por una CA pública.
-- La identidad del peer se deriva de SHA-256 del certificado público DER.
-- En primer contacto, ambos extremos muestran un código SAS corto derivado de las huellas de ambos certificados ordenadas lexicográficamente y del nonce de sesión.
-- Los usuarios comparan que ambos dispositivos muestran el mismo código y confirman explícitamente en ambos lados.
-- Si el código no coincide, cancelar. No permitir omitir la verificación inicial.
-- Tras confirmar, guardar la huella remota como pin local. En contactos futuros, un cambio inesperado bloquea la conexión y exige volver a emparejar explícitamente.
+- Cada instalación tiene un certificado autofirmado RSA-2048 persistente. La huella de identidad es SHA-256 del certificado DER completo.
+- El servidor autentica su certificado durante TLS 1.2 o superior. TLS 1.3 se utiliza si ambos stacks lo negocian de forma segura.
+- El cliente comprueba el pin guardado. En primer contacto, el certificado autofirmado se trata como candidato y no se permite transferir ni enviar contenido hasta completar el SAS.
+- El cliente envía su certificado DER y una firma RSA-SHA256 PKCS#1 v1.5 de un desafío aleatorio dentro del canal TLS. El servidor valida la firma y la vigencia del certificado. Así se autentican ambos peers sin requerir certificado cliente durante el handshake TLS.
+- El certificado anunciado por hello debe coincidir byte por byte con el certificado observado durante el handshake TLS.
+- No se acepta conexión de un peer conocido si su certificado cambió. El usuario debe revocar y emparejar de nuevo explícitamente.
 - Nunca degradar a TCP sin TLS.
 
-## Compatibilidad
+## Código de seguridad compartido (SAS)
+- El servidor genera un nonce criptográficamente aleatorio de 32 bytes por intento.
+- Ambos extremos calculan SHA-256 de cada certificado DER.
+- Ordenan lexicográficamente las dos huellas binarias de 32 bytes.
+- Calculan SHA-256 sobre la concatenación UTF-8 de FYLINK-SAS-V1, la huella menor, la huella mayor y el nonce.
+- Interpretan los primeros cuatro bytes del digest como uint32 big-endian y calculan el resto módulo 1.000.000. Mostrar siempre seis dígitos con ceros iniciales.
+- Ambos usuarios comparan el mismo código y confirman localmente. Si no coincide o cualquiera cancela, cerrar la sesión.
+- Persistir ambos pins únicamente después de confirmación local en ambos extremos.
+
+## Compatibilidad criptográfica
 - TLS 1.2 mínimo para cubrir Android 8 y Windows objetivo.
 - No exigir TLS 1.3 ni algoritmos sin soporte consistente en Android API 26 y .NET Framework 4.8.
-- Dejar la selección de suites al stack TLS del sistema operativo.
+- Dejar la selección de suites TLS al stack del sistema operativo.
 - No implementar criptografía propia.
-- Fijar biblioteca y formato de certificado tras una prueba real Android↔Windows. Generación de certificados y comparación SAS requieren pruebas específicas.
+- Firma de desafío: RSA-2048 o superior, SHA-256 y PKCS#1 v1.5 para interoperabilidad con los stacks objetivo.
+- Generación de certificados, firma, verificación y SAS deben probarse con vectores compartidos.
 
 ## Emparejamiento y revocación
 - Mostrar nombre, plataforma y huella abreviada antes de confirmar.
@@ -53,15 +61,15 @@ La LAN y los hotspots no son confiables por defecto. Cualquier dispositivo puede
 - Errores remotos genéricos y acotados.
 
 ## Almacenamiento y privacidad
-- Claves privadas en Android Keystore y Windows CNG/DPAPI cuando sea viable.
-- Si se requiere exportar una clave, protegerla con almacenamiento seguro de plataforma y documentar el riesgo.
+- Android: guardar certificado y clave privada mediante Android Keystore/secure storage.
+- Windows: proteger el PFX local con DPAPI CurrentUser.
 - SQLite almacena metadatos mínimos, no contenido binario.
 - No se requiere cuenta, correo, teléfono, GPS, nube ni backend.
 - Anuncios contienen datos mínimos. Historial y archivos permanecen locales.
 - Sin telemetría remota por defecto.
 
 ## Pruebas obligatorias
-Peer desconocido, revocado, certificado cambiado, SAS distinto, confirmación cancelada, certificado inválido, frame oversized, JSON malformado, chunks fuera de orden, path traversal, Unicode confuso, disco lleno, permisos denegados, cancelación, desconexión, hash incorrecto y flood de discovery.
+Peer desconocido, revocado, certificado cambiado, SAS distinto, confirmación cancelada, certificado inválido, firma falsa, frame oversized, JSON malformado, chunks fuera de orden, path traversal, Unicode confuso, disco lleno, permisos denegados, cancelación, desconexión, hash incorrecto y flood de discovery.
 
 ## Bloqueo antes de producción
-TLS mutuo y SAS entre Android API 26+ y Windows 10/.NET 4.8 deben probarse. No afirmar seguridad completa ni publicar transferencias reales antes de pruebas de interoperabilidad, revisión de dependencias y pruebas adversariales.
+TLS, firma del certificado cliente y SAS entre Android API 26+ y Windows 10/.NET 4.8 deben probarse. No afirmar seguridad completa ni publicar transferencias reales antes de pruebas de interoperabilidad, revisión de dependencias y pruebas adversariales.
