@@ -24,6 +24,22 @@ namespace Fylink.Windows.Networking {
       return frame;
     }
 
+    public static byte[] EncodeBinary(byte[] transferId, uint sequence, ulong offset, byte[] data) {
+      if (transferId == null || transferId.Length != 16) throw new ArgumentException("Transfer ID must be 16 bytes.", nameof(transferId));
+      if (data == null || data.Length < 1 || data.Length > MaxChunkBytes) throw new ArgumentException("Invalid chunk data.", nameof(data));
+      var payload = new byte[28 + data.Length];
+      Buffer.BlockCopy(transferId, 0, payload, 0, 16);
+      payload[16] = (byte)(sequence >> 24); payload[17] = (byte)(sequence >> 16);
+      payload[18] = (byte)(sequence >> 8); payload[19] = (byte)sequence;
+      for (int i = 0; i < 8; i++) payload[20 + i] = (byte)(offset >> (56 - 8 * i));
+      Buffer.BlockCopy(data, 0, payload, 28, data.Length);
+      var frame = new byte[5 + payload.Length];
+      WriteUInt32BigEndian(frame, 0, checked((uint)(payload.Length + 1)));
+      frame[4] = BinaryKind;
+      Buffer.BlockCopy(payload, 0, frame, 5, payload.Length);
+      return frame;
+    }
+
     public static IDictionary<string, object> DecodeJsonFrame(byte[] frame) {
       if (frame == null || frame.Length < 6 || frame[4] != JsonKind || frame.Length > MaxControlBytes + 5)
         throw new InvalidDataException("Invalid JSON frame.");
