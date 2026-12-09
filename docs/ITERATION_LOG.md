@@ -1,21 +1,27 @@
 # Registro de iteraciones
 
 ## Iteración 0 - inicialización
-- Se comprobó que el repositorio estaba vacío.
-- Se creó README.md en main y rama foundation/initial-spec.
-- Se añadieron requisitos, visión, arquitectura, protocolo preliminar, seguridad, Android, Windows, UI/UX, pruebas, releases, TODO, decisiones y estado.
-- Se añadieron diez perfiles de agentes especializados.
-- Se creó una primera propuesta vectorial de marca y seis iconos SVG de interfaz.
-- Se creó el script de exportación PNG/ICO y workflow.
-- Workflow 48214275142: éxito. ZIP verificado con 16 archivos, PNGs y un ICO Windows multirresolución.
+- Repositorio inicializado y rama foundation/initial-spec creada.
+- Documentación de producto, requisitos, arquitectura, plataforma, UI/UX, pruebas y releases.
+- Diez perfiles de agentes especializados.
+- Primera propuesta vectorial de marca y seis iconos SVG.
+- Script y workflow de exportación PNG/ICO.
+- Workflow 48214275142: éxito; artifact verificado con 16 recursos.
 - No se ejecutó código de aplicación ni pruebas de conectividad.
 
 ## Iteración 1 - protocolo y seguridad v1
-- Se definió framing TCP con longitud uint32 big-endian, tipo y payload.
-- Se definieron frames JSON y binarios, UUID en orden de red, límites y lectura exacta.
-- Se especificaron mensajes de sesión, pairing, chat y transferencias.
-- Se definió flujo de transferencia con temporal, streaming, SHA-256 y publicación tras verificación.
-- Se especificó discovery UDP mínimo, fallback manual/QR y mDNS opcional.
-- Se documentó TLS 1.2 mínimo, autenticación mutua, SAS comparado en ambos dispositivos y pinning.
-- Se añadieron ejemplos y códigos de error estables.
-- Validación: revisión documental. No se ejecutaron sockets, criptografía ni interoperabilidad.
+- Framing TCP con longitud uint32 big-endian, tipo y payload.
+- Frames JSON y binarios, UUID en orden de red, límites y lectura exacta.
+- Mensajes de sesión, pairing, chat y transferencias.
+- Transferencia temporal, streaming, SHA-256 y publicación tras verificación.
+- Discovery UDP mínimo, fallback manual/QR y mDNS opcional.
+- TLS 1.2 mínimo, autenticación mutua, SAS y pinning documentados.
+- Ejemplos y códigos de error estables.
+- Validación documental; no se ejecutaron sockets ni criptografía.
+
+## Iteración 2 - esqueletos de aplicaciones
+- Creada app Android Flutter con primera pantalla de dispositivos y codificador JSON/binario v1.
+- Creada app Windows WPF .NET Framework 4.8 con primera pantalla y codec inicial de framing.
+- Añadido workflow para análisis/tests Flutter, APK debug y compilación WPF.
+- Añadidos tests unitarios iniciales del codec Dart.
+- Pendiente ejecutar CI. Las pantallas son esqueletos y no hay conexión/transferencia funcional.
