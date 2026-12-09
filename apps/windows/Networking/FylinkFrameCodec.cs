@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Web.Script.Serialization;
 
 namespace Fylink.Windows.Networking {
   public static class FylinkFrameCodec {
@@ -22,6 +24,22 @@ namespace Fylink.Windows.Networking {
       return frame;
     }
 
+    public static IDictionary<string, object> DecodeJsonFrame(byte[] frame) {
+      if (frame == null || frame.Length < 6 || frame[4] != JsonKind || frame.Length > MaxControlBytes + 5)
+        throw new InvalidDataException("Invalid JSON frame.");
+      uint declared = ReadUInt32BigEndian(frame, 0);
+      if (declared != frame.Length - 4) throw new InvalidDataException("Frame length prefix mismatch.");
+      string json = new UTF8Encoding(false, true).GetString(frame, 5, frame.Length - 5);
+      var serializer = new JavaScriptSerializer { MaxJsonLength = MaxControlBytes, RecursionLimit = 32 };
+      var message = serializer.DeserializeObject(json) as Dictionary<string, object>;
+      if (message == null || !message.ContainsKey("v") || Convert.ToInt32(message["v"]) != 1 ||
+          !message.ContainsKey("type") || !(message["type"] is string) ||
+          !message.ContainsKey("id") || !(message["id"] is string) ||
+          !message.ContainsKey("body") || !(message["body"] is Dictionary<string, object>))
+        throw new InvalidDataException("Invalid Fylink v1 control message.");
+      return message;
+    }
+
     public static async Task<byte[]> ReadFrameAsync(Stream stream, CancellationToken cancellationToken) {
       if (stream == null) throw new ArgumentNullException(nameof(stream));
       var prefix = new byte[4];
@@ -31,6 +49,9 @@ namespace Fylink.Windows.Networking {
       if (length < 1 || length > maxFrameLength) throw new InvalidDataException("Invalid frame length.");
       var frame = new byte[checked((int)length)];
       await ReadExactlyAsync(stream, frame, 0, frame.Length, cancellationToken).ConfigureAwait(false);
+      if (frame[0] == JsonKind && length > MaxControlBytes + 1u) throw new InvalidDataException("JSON frame exceeds v1 limit.");
+      if (frame[0] == BinaryKind && (length < 30u || length > MaxChunkBytes + 29u)) throw new InvalidDataException("Binary frame length is invalid.");
+      if (frame[0] != JsonKind && frame[0] != BinaryKind) throw new InvalidDataException("Unknown frame kind.");
       return frame;
     }
 
@@ -39,6 +60,9 @@ namespace Fylink.Windows.Networking {
       if (frame == null || frame.Length < 6) throw new InvalidDataException("Invalid frame.");
       uint declared = ReadUInt32BigEndian(frame, 0);
       if (declared != frame.Length - 4) throw new InvalidDataException("Frame length prefix mismatch.");
+      if (frame[4] == JsonKind && frame.Length > MaxControlBytes + 5) throw new InvalidDataException("JSON frame exceeds v1 limit.");
+      if (frame[4] == BinaryKind && (frame.Length < 34 || frame.Length > MaxChunkBytes + 33)) throw new InvalidDataException("Binary frame length is invalid.");
+      if (frame[4] != JsonKind && frame[4] != BinaryKind) throw new InvalidDataException("Unknown frame kind.");
       await stream.WriteAsync(frame, 0, frame.Length, cancellationToken).ConfigureAwait(false);
       await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
     }
