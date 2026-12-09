@@ -55,3 +55,11 @@
 - Añadidas pruebas para fragmentación arbitraria y frames concatenados.
 - CI 48222307137 confirmado verde para Android (analyze, tests, APK debug) y Windows (build WPF).
 - Pendiente: implementar la misma cobertura de stream en Windows ya existente y conectar el handshake/pairing real.
+
+
+## Iteración 7: almacenamiento local de peers autorizados
+- Android: añadido PeerPinStore respaldado por flutter_secure_storage; valida formato de huella SHA-256, metadatos mínimos y fecha, y ofrece listado, alta aprobada y revocación.
+- Windows: añadido PeerPinStore con cifrado DPAPI CurrentUser y escritura mediante archivo temporal/reemplazo; valida los registros y ofrece listado, alta aprobada y revocación.
+- Añadidos tests unitarios Dart para aceptar registros válidos y rechazar huellas, plataformas e identificadores inválidos.
+- El almacenamiento todavía no se invoca desde una sesión real: no confiar en un peer ni guardar su pin hasta completar el handshake y confirmar el mismo SAS en ambos extremos.
+- Siguiente paso: handshake autenticado multiplataforma, verificación de firma y pinning conectado a TLS.
