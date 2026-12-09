@@ -29,6 +29,21 @@ void main() {
       data: [1, 2, 3],
     );
     expect(hex(frame), '0000002002000102030405060708090a0b0c0d0e0f000000070000000000000000010203');
+    final decoded = FylinkFrameCodec.decodeFrame(frame) as BinaryFylinkFrame;
+    expect(decoded.sequence, 7);
+    expect(decoded.offset, 0);
+    expect(hex(decoded.transferId), '000102030405060708090a0b0c0d0e0f');
+    expect(decoded.data, [1, 2, 3]);
+  });
+
+  test('rejects frames with mismatched length prefixes', () {
+    final frame = FylinkFrameCodec.encodeJson({
+      'v': 1, 'type': 'ping',
+      'id': 'd1a4c7a2-2b1d-4f63-a55c-7d9f4d2a1001',
+      'body': <String, Object?>{},
+    });
+    frame[3] = frame[3] - 1;
+    expect(() => FylinkFrameCodec.decodeFrame(frame), throwsFormatException);
   });
 
   test('rejects malformed control messages', () {
