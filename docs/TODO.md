@@ -20,7 +20,7 @@
 ## P1: conectividad
 - [x] Añadir primitivas TCP/TLS 1.2+ en Android y Windows.\n- [ ] Integrar handshake de aplicación y validación/pinning de certificados sobre TLS.
 - [ ] Implementar pins persistentes y revocación.
-- [ ] Implementar discovery UDP y fallback manual/QR.
+- [x] Añadir primitivas UDP broadcast en Android y Windows.\n- [ ] Integrar discovery en UI y fallback manual/QR.
 - [ ] Crear flujo de pairing con SAS y confirmación en ambos extremos.
 - [ ] Integrar selector de archivos y permisos.
 
