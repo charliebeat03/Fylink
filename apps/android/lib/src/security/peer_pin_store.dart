@@ -1,0 +1,108 @@
+import 'dart:convert';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+/// A peer becomes trusted only after both users confirm the same SAS.
+class PeerPin {
+  const PeerPin({
+    required this.deviceId,
+    required this.displayName,
+    required this.platform,
+    required this.fingerprint,
+    required this.pairedAt,
+  });
+
+  final String deviceId;
+  final String displayName;
+  final String platform;
+  final String fingerprint;
+  final DateTime pairedAt;
+
+  static final RegExp _fingerprintPattern =
+      RegExp(r'^sha256:[0-9a-f]{64}$');
+
+  factory PeerPin.fromJson(Map<String, Object?> json) {
+    final deviceId = json['deviceId'];
+    final displayName = json['displayName'];
+    final platform = json['platform'];
+    final fingerprint = json['fingerprint'];
+    final pairedAt = json['pairedAt'];
+    if (deviceId is! String || deviceId.trim().isEmpty ||
+        displayName is! String || displayName.trim().isEmpty ||
+        platform is! String || !{'android', 'windows'}.contains(platform) ||
+        fingerprint is! String || !_fingerprintPattern.hasMatch(fingerprint) ||
+        pairedAt is! String) {
+      throw const FormatException('Invalid Fylink peer pin.');
+    }
+    final date = DateTime.tryParse(pairedAt);
+    if (date == null) throw const FormatException('Invalid peer pin date.');
+    return PeerPin(
+      deviceId: deviceId,
+      displayName: displayName,
+      platform: platform,
+      fingerprint: fingerprint,
+      pairedAt: date.toUtc(),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'deviceId': deviceId,
+    'displayName': displayName,
+    'platform': platform,
+    'fingerprint': fingerprint,
+    'pairedAt': pairedAt.toUtc().toIso8601String(),
+  };
+}
+
+/// Stores only public identity pins. Private keys remain in their own secure
+/// storage entries. Call saveApprovedPeer only after mutual SAS confirmation.
+class PeerPinStore {
+  PeerPinStore({
+    FlutterSecureStorage storage = const FlutterSecureStorage(),
+  }) : _storage = storage;
+
+  static const _storageKey = 'fylink.peer-pins.v1';
+  final FlutterSecureStorage _storage;
+
+  Future<List<PeerPin>> list() async {
+    final raw = await _storage.read(key: _storageKey);
+    if (raw == null || raw.isEmpty) return const [];
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) throw const FormatException('Invalid peer pin store.');
+    return decoded.map((entry) {
+      if (entry is! Map) throw const FormatException('Invalid peer pin entry.');
+      return PeerPin.fromJson(Map<String, Object?>.from(entry));
+    }).toList(growable: false);
+  }
+
+  Future<bool> containsFingerprint(String fingerprint) async {
+    final pins = await list();
+    return pins.any((pin) => pin.fingerprint == fingerprint);
+  }
+
+  Future<void> saveApprovedPeer(PeerPin peer) async {
+    if (!PeerPin._fingerprintPattern.hasMatch(peer.fingerprint)) {
+      throw ArgumentError.value(peer.fingerprint, 'fingerprint');
+    }
+    final pins = await list();
+    final updated = [
+      ...pins.where((pin) =>
+          pin.fingerprint != peer.fingerprint && pin.deviceId != peer.deviceId),
+      peer,
+    ];
+    await _storage.write(
+      key: _storageKey,
+      value: jsonEncode(updated.map((pin) => pin.toJson()).toList()),
+    );
+  }
+
+  Future<void> revokeFingerprint(String fingerprint) async {
+    final pins = await list();
+    final updated =
+        pins.where((pin) => pin.fingerprint != fingerprint).toList();
+    await _storage.write(
+      key: _storageKey,
+      value: jsonEncode(updated.map((pin) => pin.toJson()).toList()),
+    );
+  }
+}
