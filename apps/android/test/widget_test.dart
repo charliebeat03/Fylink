@@ -1,4 +1,3 @@
-// ignore_for_file: deprecated_member_use
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fylink/main.dart';
 
@@ -7,6 +6,7 @@ void main() {
     await tester.pumpWidget(const FylinkApp());
     expect(find.text('Fylink'), findsOneWidget);
     expect(find.text('Todavía no hay dispositivos'), findsOneWidget);
-    expect(find.text('Todo en calma'), findsOneWidget);
+    expect(find.text('Transferencias'), findsOneWidget);
+    expect(find.text('0 activas'), findsOneWidget);
   });
 }
