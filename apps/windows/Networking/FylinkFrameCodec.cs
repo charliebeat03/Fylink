@@ -45,7 +45,7 @@ namespace Fylink.Windows.Networking {
       var prefix = new byte[4];
       await ReadExactlyAsync(stream, prefix, 0, 4, cancellationToken).ConfigureAwait(false);
       uint length = ReadUInt32BigEndian(prefix, 0);
-      const uint maxFrameLength = MaxControlBytes + 1u + MaxChunkBytes + 28u;
+      const uint maxFrameLength = MaxControlBytes + 1u;
       if (length < 1 || length > maxFrameLength) throw new InvalidDataException("Invalid frame length.");
       var frame = new byte[checked((int)length)];
       await ReadExactlyAsync(stream, frame, 0, frame.Length, cancellationToken).ConfigureAwait(false);
