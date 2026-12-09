@@ -55,8 +55,7 @@ class FylinkFrameStreamReader {
   }
 }
 
-/// Writes complete frames to a socket sink. Each frame is flushed by the
-/// underlying sink when its owner chooses to flush/close it.
+/// Writes complete frames to a socket sink.
 class FylinkFrameStreamWriter {
   FylinkFrameStreamWriter(this._sink);
   final StreamSink<List<int>> _sink;
@@ -89,6 +88,6 @@ class FylinkFrameStreamWriter {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
-    await _sink.flush();
+    await _sink.close();
   }
 }
