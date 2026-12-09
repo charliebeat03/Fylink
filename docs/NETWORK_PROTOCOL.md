@@ -94,7 +94,7 @@ Este diseño autentica el servidor durante TLS y prueba la posesión del certifi
 Payload tipo 0x02:
 - transferId: 16 bytes UUID en orden de red RFC 4122.
 - sequence: uint32 big-endian, empieza en 0 y aumenta de uno en uno.
-- offset: uint64 big-endian, posición absoluta del primer byte.
+- offset: uint64 big-endian, posición absoluta del primer byte. En Dart v1 el máximo representable es 2^63−1 bytes.
 - data: 1..262144 bytes.
 
 El payload mide entre 29 y 262172 bytes. Offset + tamaño no puede exceder el tamaño ofertado. Rechazar transferId distinto, secuencia inesperada u offset no contiguo. Escribir en streaming, nunca acumular el archivo completo en RAM.
