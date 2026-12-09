@@ -8,18 +8,20 @@ La rama foundation/initial-spec contiene la base documental, visual y de red de 
 ## Implementado
 - Android Flutter: interfaz inicial, codec JSON/binario, identidad RSA persistente, SAS y transporte TCP/TLS.
 - Android: discovery UDP broadcast y lector/escritor de frames sobre streams TCP, con lectura exacta ante fragmentación y conservación de frames concatenados.
+- Android: almacén local de pins de peers mediante flutter_secure_storage, con validación de huellas SHA-256, listado, sustitución por identidad y revocación.
 - Windows WPF .NET Framework 4.8: codec de frames, identidad RSA protegida con DPAPI, SAS, transporte TCP/TLS 1.2 y discovery UDP broadcast.
-- Vectores compartidos para framing y SAS.
-- Tests Dart de framing, SAS, discovery y streams fragmentados/concatenados.
-- Workflow CI 48222307137: Android analyze, pruebas, APK debug y subida de artifact exitosos; build WPF y subida de artifact exitosos.
+- Windows: almacén de pins cifrado con DPAPI CurrentUser, con validación de registros, listado, sustitución por identidad y revocación.
+- Vectores compartidos para framing y SAS; tests Dart de framing, SAS, discovery, streams fragmentados/concatenados y validación de registros de pins.
+- Workflow 48222307137: Android analyze, pruebas, APK debug y subida de artifact exitosos; build WPF y subida de artifact exitosos.
 
 ## Límites y pendientes
+- El almacén de pins está implementado, pero aún no está conectado al flujo de handshake ni a la decisión de confianza de TLS.
 - Discovery UDP es best-effort; firewall, aislamiento Wi-Fi y políticas del hotspot pueden bloquearlo.
+- Falta handshake de aplicación, verificación de firmas de desafío y coincidencia entre certificado TLS y certificado anunciado, SAS en ambos extremos y persistencia de pins solo tras confirmación mutua.
 - Falta integrar listeners, discovery y lista de dispositivos en ambas interfaces, además del fallback manual IP/QR.
-- Falta handshake de aplicación, comprobación criptográfica de certificados observados por TLS, SAS en ambos extremos y almacenamiento/revocación de pins.
 - Falta selector de archivos, chat y transferencia real con progreso y SHA-256.
 - No se han realizado pruebas cruzadas en dispositivos físicos.
 - No está lista para pruebas de usuario.
 
 ## Siguiente etapa
-Implementar el handshake autenticado y el almacenamiento de peers; integrar después los servicios en ambas interfaces y construir el flujo de transferencia de fotos.
+Implementar el handshake autenticado y conectar el almacén de pins a la política TLS. Después integrar los servicios de red en ambas interfaces y construir el flujo de transferencia de fotos.
