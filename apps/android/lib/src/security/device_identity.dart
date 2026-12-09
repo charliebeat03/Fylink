@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:basic_utils/basic_utils.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pointycastle/asymmetric/api.dart';
 
@@ -48,7 +49,7 @@ class DeviceIdentity {
 
   Uint8List get certificateDer => CryptoUtils.getBytesFromPEMString(certificatePem);
 
-  String get fingerprint => 'sha256:${CryptoUtils.getHash(certificateDer)}';
+  String get fingerprint => 'sha256:${sha256.convert(certificateDer)}';
 
   Uint8List signPairingChallenge(Uint8List nonce, Uint8List serverFingerprint) {
     final prefix = utf8.encode('FYLINK-PAIR-V1');
