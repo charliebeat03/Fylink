@@ -1,4 +1,7 @@
 name: Build Fylink apps
+concurrency:
+  group: fylink-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [main]
