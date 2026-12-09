@@ -46,6 +46,20 @@ class DeviceIdentity {
     return DeviceIdentity(certificatePem: certificate, privateKeyPem: privateKey);
   }
 
+  Uint8List get certificateDer => CryptoUtils.getBytesFromPEMString(certificatePem);
+
+  String get fingerprint => 'sha256:${CryptoUtils.getHash(certificateDer)}';
+
+  Uint8List signPairingChallenge(Uint8List nonce, Uint8List serverFingerprint) {
+    final prefix = utf8.encode('FYLINK-PAIR-V1');
+    final signedBytes = Uint8List(prefix.length + nonce.length + serverFingerprint.length)
+      ..setRange(0, prefix.length, prefix)
+      ..setRange(prefix.length, prefix.length + nonce.length, nonce)
+      ..setRange(prefix.length + nonce.length, prefix.length + nonce.length + serverFingerprint.length, serverFingerprint);
+    final key = CryptoUtils.rsaPrivateKeyFromPem(privateKeyPem);
+    return CryptoUtils.rsaSign(key, signedBytes, algorithmName: 'SHA-256/RSA');
+  }
+
   SecurityContext createServerContext() {
     final context = SecurityContext(withTrustedRoots: false);
     context.useCertificateChainBytes(Uint8List.fromList(utf8.encode(certificatePem)));
