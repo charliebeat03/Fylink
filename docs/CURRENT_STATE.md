@@ -3,25 +3,27 @@
 Fecha: 2026-12-09
 
 ## Estado
-La rama foundation/initial-spec contiene documentación, marca y esqueletos Android/Windows. La PR #1 sigue abierta hacia main. Aún no hay aplicaciones funcionales de transferencia ni paquetes de prueba verificados.
+La rama foundation/initial-spec contiene documentación, marca y esqueletos de ambas aplicaciones. La PR #1 sigue abierta hacia main. No hay todavía una versión de prueba funcional de transferencia entre dispositivos.
 
-## Implementado
-- Android: Flutter/Dart, pantalla principal y codec JSON/binario v1.
-- Windows: WPF .NET Framework 4.8, pantalla principal y codec con lectura exacta, escritura y validación JSON.
-- Vectores byte-exactos compartidos para JSON y chunks binarios.
-- Tests Flutter para framing JSON, binario y mensajes inválidos.
+## Implementado en código
+- Android: Flutter/Dart, pantalla inicial, codec de frames JSON/binarios y parser de frames completos.
+- Android: generación de certificado RSA autofirmado, clave persistida con flutter_secure_storage, huella SHA-256 y firma del desafío de pairing.
+- Android: cálculo SAS de seis dígitos con vector de prueba.
+- Windows: WPF .NET Framework 4.8, codec de frames, lectura exacta, encoder binario y validación JSON.
+- Windows: identidad RSA persistida como PFX protegido por DPAPI, huella y firma de desafío.
+- Windows: cálculo SAS equivalente.
+- Vectores byte-exactos compartidos para JSON, binario y SAS.
+- Tests Flutter de framing y SAS.
 - CI para análisis/tests Flutter, APK debug y build WPF.
-- Protocolo v1 y modelo de seguridad documentados.
-- Marca SVG, iconos y workflow PNG/ICO.
+- Marca SVG, iconos y exportación PNG/ICO.
 
 ## Validación
-- Build WPF completado correctamente en CI con el codec actual.
-- El análisis/tests/build Android siguen pendientes de confirmación. Las ejecuciones previas detectaron errores de plantilla Flutter y del analizador; se corrigieron y se está repitiendo la validación.
-- No existe discovery real, emparejamiento TLS, chat de red ni transferencia de archivos.
+- Una compilación WPF anterior fue exitosa antes de incluir los últimos módulos de identidad/SAS; el último intento detectó una referencia de proyecto faltante, ya corregida.
+- Android CI falló por conflicto de versiones de PointyCastle; se alineó la dependencia y se está validando otra vez.
+- No existe todavía listener TCP, TLS en funcionamiento, discovery UDP, pairing UI, chat de red ni transferencia de archivos.
 - No hay APK ni instalador verificados.
-- TLS mutuo/SAS no está validado en Android API 26 y Windows 10/.NET 4.8.
+- TLS, firma, SAS y pins aún no han pasado pruebas de interoperabilidad Android API 26+ ↔ Windows 10/.NET 4.8.
 - No hay pruebas en equipos reales.
-- Las pantallas son esqueletos visuales, no la experiencia completa.
 
-## Próximo paso
-Cerrar CI verde en ambas plataformas y después implementar identidad/certificados, discovery, emparejamiento y transferencia de una foto en ambas direcciones con SHA-256.
+## Siguiente etapa
+Conseguir CI verde de ambas plataformas. Luego implementar transporte TLS, discovery, confirmación visual de pairing y el flujo de transferencia de una foto con SHA-256.
