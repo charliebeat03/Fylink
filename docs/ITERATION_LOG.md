@@ -28,3 +28,12 @@
 - SAS de seis dígitos implementado en Dart y C# con vector común 945779.
 - Parser Dart valida frames JSON y binarios completos; C# ya codifica chunks binarios.
 - No hay todavía sockets TLS, discovery ni transferencias reales.
+
+
+## Iteración 4: transporte TLS inicial
+- CI anterior confirmado verde en Android y Windows (workflow 48219332938).
+- Añadida primitiva TCP/TLS para Android con listener y conexión saliente.
+- Añadida primitiva TCP/TLS 1.2 para Windows con listener y conexión saliente.
+- La validación de certificados se mantiene explícita y delegada al emparejamiento; no se habilita confianza automática.
+- La capa aún no implementa discovery, pins persistentes, handshake de aplicación ni transferencias.
+- Próximo paso: validar compilación y añadir pruebas de transporte/flujo de emparejamiento.
