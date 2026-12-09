@@ -63,3 +63,10 @@
 - Añadidos tests unitarios Dart para aceptar registros válidos y rechazar huellas, plataformas e identificadores inválidos.
 - El almacenamiento todavía no se invoca desde una sesión real: no confiar en un peer ni guardar su pin hasta completar el handshake y confirmar el mismo SAS en ambos extremos.
 - Siguiente paso: handshake autenticado multiplataforma, verificación de firma y pinning conectado a TLS.
+
+
+## Iteración 8: primitivas de handshake v1
+- Android: añadido PairingHandshake para validar coincidencia byte a byte entre certificado DER observado en TLS y certificado anunciado en hello, generar pair_begin con certificado DER y prueba de posesión firmada, comprobar pins conocidos y calcular SAS a partir de certificados DER.
+- Windows: añadido PairingHandshake para construir el desafío FYLINK-PAIR-V1, comparar certificado TLS/hello en tiempo constante respecto al contenido y verificar firma RSA-SHA256 PKCS#1 del cliente, incluyendo vigencia del certificado y clave RSA mínima de 2048 bits.
+- Añadidos tests Dart para disposición exacta del desafío y rechazo de sustitución de certificado.
+- Estas son primitivas verificables, aún no un flujo de sesión integrado. No se permite marcar un peer como confiable ni enviar datos hasta completar confirmación SAS mutua y enlazar callbacks de validación TLS con pins.
