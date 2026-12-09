@@ -28,7 +28,8 @@ namespace Fylink.Windows.Security {
         }
       }
 
-      using (RSA rsa = RSA.Create(2048)) {
+      using (RSA rsa = RSA.Create()) {
+        rsa.KeySize = 2048;
         var request = new CertificateRequest(
           new X500DistinguishedName("CN=Fylink Local Device"),
           rsa,
