@@ -72,7 +72,7 @@ Cada objeto JSON contiene v, type, id y body. v es el entero 1. id es UUID canó
 1. El servidor presenta su certificado autofirmado en TLS 1.2+. El cliente valida la huella fijada o retiene la huella candidata para mostrar SAS. No se envía contenido antes del emparejamiento.
 2. hello del servidor incluye versión, capacidades, certificado DER y nonce aleatorio de 32 bytes.
 3. El cliente verifica que el certificado de hello coincide byte por byte con el observado durante el handshake TLS.
-4. El cliente envía pair_begin con su certificado DER y firma RSA-SHA256 PKCS#1 v1.5 del nonce, incluyendo el contexto FYLINK-PAIR-V1 y la huella del servidor.
+4. El cliente envía pair_begin con su certificado DER y firma RSA-SHA256 PKCS#1 v1.5 de los bytes UTF-8 FYLINK-PAIR-V1 || nonce || huella DER SHA-256 del servidor.
 5. El servidor valida formato, vigencia, clave pública y firma del certificado cliente.
 6. Ambos calculan SHA-256 de los certificados DER, ordenan las huellas lexicográficamente y calculan el SAS según SECURITY.md.
 7. Ambos muestran el código de seis dígitos. Cada usuario debe compararlo y confirmar localmente. Un solo rechazo cancela.
