@@ -1,0 +1,49 @@
+name: Build Fylink apps
+on:
+  push:
+    branches: [main, foundation/initial-spec]
+    paths:
+      - 'apps/**'
+      - '.github/workflows/build-apps.yml'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - '.github/workflows/build-apps.yml'
+  workflow_dispatch:
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate missing Android platform scaffolding
+        working-directory: apps/android
+        run: flutter create --platforms=android --project-name fylink --org com.fylink --no-pub .
+      - name: Resolve dependencies
+        working-directory: apps/android
+        run: flutter pub get
+      - name: Analyze
+        working-directory: apps/android
+        run: flutter analyze
+      - name: Build debug APK
+        working-directory: apps/android
+        run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fylink-android-debug
+          path: apps/android/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build WPF app
+        run: msbuild apps/windows/Fylink.Windows.csproj /p:Configuration=Release /p:RestoreIgnoreFailedSources=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fylink-windows-build
+          path: apps/windows/bin/Release/**
+          if-no-files-found: error
