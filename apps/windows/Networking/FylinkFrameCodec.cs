@@ -23,13 +23,24 @@ namespace Fylink.Windows.Networking {
     }
 
     public static async Task<byte[]> ReadFrameAsync(Stream stream, CancellationToken cancellationToken) {
+      if (stream == null) throw new ArgumentNullException(nameof(stream));
       var prefix = new byte[4];
       await ReadExactlyAsync(stream, prefix, 0, 4, cancellationToken).ConfigureAwait(false);
       uint length = ReadUInt32BigEndian(prefix, 0);
-      if (length < 1 || length > MaxControlBytes + 1 + MaxChunkBytes + 28) throw new InvalidDataException("Invalid frame length.");
-      var frame = new byte[length];
-      await ReadExactlyAsync(stream, frame, 0, (int)length, cancellationToken).ConfigureAwait(false);
+      const uint maxFrameLength = MaxControlBytes + 1u + MaxChunkBytes + 28u;
+      if (length < 1 || length > maxFrameLength) throw new InvalidDataException("Invalid frame length.");
+      var frame = new byte[checked((int)length)];
+      await ReadExactlyAsync(stream, frame, 0, frame.Length, cancellationToken).ConfigureAwait(false);
       return frame;
+    }
+
+    public static async Task WriteFrameAsync(Stream stream, byte[] frame, CancellationToken cancellationToken) {
+      if (stream == null) throw new ArgumentNullException(nameof(stream));
+      if (frame == null || frame.Length < 6) throw new InvalidDataException("Invalid frame.");
+      uint declared = ReadUInt32BigEndian(frame, 0);
+      if (declared != frame.Length - 4) throw new InvalidDataException("Frame length prefix mismatch.");
+      await stream.WriteAsync(frame, 0, frame.Length, cancellationToken).ConfigureAwait(false);
+      await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task ReadExactlyAsync(Stream stream, byte[] buffer, int offset, int count, CancellationToken token) {
