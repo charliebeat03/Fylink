@@ -18,7 +18,7 @@ La LAN y los hotspots no son confiables por defecto. Cualquier dispositivo puede
 - El servidor genera un nonce criptográficamente aleatorio de 32 bytes por intento.
 - Ambos extremos calculan SHA-256 de cada certificado DER.
 - Ordenan lexicográficamente las dos huellas binarias de 32 bytes.
-- Calculan SHA-256 sobre la concatenación UTF-8 de FYLINK-SAS-V1, la huella menor, la huella mayor y el nonce.
+- Calculan SHA-256 sobre los bytes UTF-8 FYLINK-SAS-V1 || huellaMenor(32 bytes) || huellaMayor(32 bytes) || nonce(32 bytes).
 - Interpretan los primeros cuatro bytes del digest como uint32 big-endian y calculan el resto módulo 1.000.000. Mostrar siempre seis dígitos con ceros iniciales.
 - Ambos usuarios comparan el mismo código y confirman localmente. Si no coincide o cualquiera cancela, cerrar la sesión.
 - Persistir ambos pins únicamente después de confirmación local en ambos extremos.
