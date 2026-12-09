@@ -1,15 +1,43 @@
 using System;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace Fylink.Windows.Security {
-  /// <summary>
-  /// v1 application pairing primitives. TLS authenticates the server; this
-  /// layer binds hello to the TLS certificate and verifies client key proof.
-  /// </summary>
+  /// <summary>v1 hello and proof primitives for the application pairing handshake.</summary>
   public static class PairingHandshake {
     private static readonly byte[] Domain = Encoding.UTF8.GetBytes("FYLINK-PAIR-V1");
+
+    public static IDictionary<string, object> CreateServerHello(
+      DeviceIdentity identity, string displayName, int tcpPort) {
+      if (identity == null) throw new ArgumentNullException(nameof(identity));
+      if (String.IsNullOrWhiteSpace(displayName) || displayName.Length > 64)
+        throw new ArgumentException("Display name must contain 1..64 characters.", nameof(displayName));
+      if (tcpPort < 1 || tcpPort > 65535) throw new ArgumentOutOfRangeException(nameof(tcpPort));
+
+      byte[] nonce = new byte[32];
+      using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(nonce);
+      byte[] certificateDer = identity.Certificate.RawData;
+      string fingerprint = identity.GetSha256Fingerprint();
+      var body = new Dictionary<string, object> {
+        { "protocolMin", 1 },
+        { "protocolMax", 1 },
+        { "deviceId", fingerprint },
+        { "displayName", displayName.Trim() },
+        { "platform", "windows" },
+        { "tcpPort", tcpPort },
+        { "certificateDer", Convert.ToBase64String(certificateDer) },
+        { "nonce", Convert.ToBase64String(nonce) },
+        { "capabilities", new[] { "pairing-sas-v1", "file-transfer-v1" } }
+      };
+      return new Dictionary<string, object> {
+        { "v", 1 },
+        { "type", "hello" },
+        { "id", Guid.NewGuid().ToString("D").ToLowerInvariant() },
+        { "body", body }
+      };
+    }
 
     public static byte[] CreateChallenge(byte[] nonce, byte[] serverFingerprint) {
       if (nonce == null || nonce.Length != 32) throw new ArgumentException("Nonce must contain 32 bytes.", nameof(nonce));
@@ -30,7 +58,6 @@ namespace Fylink.Windows.Security {
       return difference == 0;
     }
 
-    /// <summary>Verify pair_begin proof against the DER certificate supplied by the peer.</summary>
     public static bool VerifyClientProof(
       byte[] clientCertificateDer, byte[] nonce, byte[] serverFingerprint, byte[] signature) {
       if (clientCertificateDer == null || clientCertificateDer.Length == 0 ||
@@ -41,18 +68,12 @@ namespace Fylink.Windows.Security {
               DateTime.UtcNow > certificate.NotAfter.ToUniversalTime()) return false;
           using (RSA publicKey = certificate.GetRSAPublicKey()) {
             if (publicKey == null || publicKey.KeySize < 2048) return false;
-            return publicKey.VerifyData(
-              CreateChallenge(nonce, serverFingerprint),
-              signature,
-              HashAlgorithmName.SHA256,
-              RSASignaturePadding.Pkcs1);
+            return publicKey.VerifyData(CreateChallenge(nonce, serverFingerprint),
+              signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
           }
         }
-      } catch (CryptographicException) {
-        return false;
-      } catch (ArgumentException) {
-        return false;
-      }
+      } catch (CryptographicException) { return false; }
+      catch (ArgumentException) { return false; }
     }
 
     public static byte[] GetFingerprint(byte[] certificateDer) {
