@@ -6,7 +6,7 @@
 - [x] Crear primera dirección visual SVG.
 - [x] Crear iconos iniciales para teléfono, PC, Wi-Fi, envío, recepción y archivo.
 - [x] Añadir script y workflow para exportar PNG/ICO.
-- [ ] Ejecutar y validar el workflow de exportación en GitHub Actions.
+- [x] Ejecutar workflow y verificar PNG/ICO generados.
 - [ ] Revisar colisiones de marca y nombre en territorios de publicación.
 - [ ] Revisar y aprobar la propuesta visual de icono.
 - [ ] Cerrar protocolo, identidad y emparejamiento criptográfico.
