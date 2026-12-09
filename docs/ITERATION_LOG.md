@@ -8,7 +8,8 @@
 - Se añadieron los diez perfiles de agentes especializados.
 - Se creó una primera propuesta vectorial de marca: icono, símbolo y wordmark.
 - Se añadieron seis iconos SVG de interfaz para dispositivos y transferencias.
-- Se creó el script de exportación PNG/ICO y el workflow de GitHub Actions para publicar los recursos generados.
+- Se creó el script de exportación PNG/ICO y el workflow de GitHub Actions.
+- **Prueba de exportación ejecutada:** workflow 48214275142, job `generate`, resultado `success`.
+- Se verificó el ZIP generado: 16 archivos, 185,282 bytes descomprimidos; incluye PNGs multirresolución, símbolos transparentes y un ICO Windows de 7 tamaños.
 - No se ejecutó código de aplicación ni pruebas de conectividad.
-- No se ha ejecutado todavía el workflow de exportación; por tanto, los binarios PNG/ICO siguen pendientes de verificación.
 - Pendientes: identidad criptográfica, protocolo detallado, diseño completo, licencia y CI de compilación Android/Windows.
