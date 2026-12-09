@@ -10,6 +10,7 @@
 - [x] Añadir vectores compartidos JSON, binario y SAS.
 - [x] Implementar identidad RSA, fingerprint y firma de desafío en ambas plataformas.
 - [x] Implementar cálculo SAS equivalente.
+- [x] Implementar almacenamiento local de pins: secure storage en Android y DPAPI en Windows.
 - [x] CI verde Android y Windows en workflow 48222307137.
 - [ ] Validar TLS y pairing entre plataformas.
 - [ ] Aprobar icono, revisar nombre y definir licencia.
@@ -19,7 +20,7 @@
 - [x] Añadir primitivas TCP/TLS en Android y Windows.
 - [x] Añadir discovery UDP broadcast en Android y Windows.
 - [x] Añadir lector/escritor de frames Dart que tolera lecturas TCP fragmentadas y frames concatenados.
-- [ ] Implementar handshake, validación de certificados y pinning persistente.
+- [ ] Implementar handshake, validación de certificados y pinning persistente conectado al transporte.
 - [ ] Integrar discovery y listeners en ambas interfaces.
 - [ ] Añadir fallback manual IP:puerto y QR.
 - [ ] Implementar pairing con confirmación SAS en ambos extremos.
