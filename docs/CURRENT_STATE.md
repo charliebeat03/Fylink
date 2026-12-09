@@ -3,23 +3,23 @@
 Fecha: 2026-12-09
 
 ## Estado
-La rama foundation/initial-spec contiene documentación, marca y esqueletos de ambas aplicaciones. La PR #1 sigue abierta hacia main. Todavía no existe una versión de prueba funcional de transferencia entre dispositivos.
+La rama foundation/initial-spec contiene la base documental, visual y de red de Android y Windows. La PR #1 sigue abierta hacia main. Todavía no existe una versión funcional de transferencia entre dispositivos.
 
 ## Implementado
-- Android Flutter: pantalla inicial, codec de frames JSON/binarios, identidad RSA persistente y SAS.
-- Android: transporte TCP/TLS y descubrimiento UDP broadcast con validación de anuncios.
-- Windows WPF .NET Framework 4.8: codec de frames, identidad RSA DPAPI, SAS, transporte TCP/TLS 1.2 y descubrimiento UDP broadcast.
-- Vectores byte-exactos compartidos para framing y SAS.
-- Tests Flutter de framing, SAS y validación de anuncios.
-- CI workflow 48221060961: Android analyze, tests, APK debug y artifact upload; Windows build y artifact upload, todo exitoso.
+- Android Flutter: interfaz inicial, codec JSON/binario, identidad RSA persistente, SAS y transporte TCP/TLS.
+- Android: discovery UDP broadcast y lector/escritor de frames sobre streams TCP, con lectura exacta ante fragmentación y conservación de frames concatenados.
+- Windows WPF .NET Framework 4.8: codec de frames, identidad RSA protegida con DPAPI, SAS, transporte TCP/TLS 1.2 y discovery UDP broadcast.
+- Vectores compartidos para framing y SAS.
+- Tests Dart de framing, SAS, discovery y streams fragmentados/concatenados.
+- Workflow CI 48222307137: Android analyze, pruebas, APK debug y subida de artifact exitosos; build WPF y subida de artifact exitosos.
 
 ## Límites y pendientes
-- El descubrimiento UDP es best-effort en la LAN; no autentica peers. El aislamiento Wi-Fi, firewall y multicast/broadcast pueden impedirlo.
-- Falta integrar los servicios en la interfaz y agregar fallback manual IP:puerto/QR.
-- Falta handshake de aplicación, validación criptográfica del certificado TLS observado, SAS de ambos lados y pin store persistente.
-- Falta chat de red y transferencia de archivos real con streaming, progreso y SHA-256.
-- No se han realizado pruebas en Android/Windows físicos ni transferencias cruzadas.
-- La app no está lista para pruebas de usuario.
+- Discovery UDP es best-effort; firewall, aislamiento Wi-Fi y políticas del hotspot pueden bloquearlo.
+- Falta integrar listeners, discovery y lista de dispositivos en ambas interfaces, además del fallback manual IP/QR.
+- Falta handshake de aplicación, comprobación criptográfica de certificados observados por TLS, SAS en ambos extremos y almacenamiento/revocación de pins.
+- Falta selector de archivos, chat y transferencia real con progreso y SHA-256.
+- No se han realizado pruebas cruzadas en dispositivos físicos.
+- No está lista para pruebas de usuario.
 
 ## Siguiente etapa
-Integrar listener, discovery y lista de dispositivos en la UI; implementar handshake de pairing sobre TLS con pinning y confirmación SAS; después implementar transferencia de archivos por streaming.
+Implementar el handshake autenticado y el almacenamiento de peers; integrar después los servicios en ambas interfaces y construir el flujo de transferencia de fotos.
