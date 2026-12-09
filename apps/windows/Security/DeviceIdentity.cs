@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 
 namespace Fylink.Windows.Security {
   /// <summary>Persistent per-installation TLS identity protected with Windows DPAPI.</summary>
