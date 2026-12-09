@@ -22,12 +22,24 @@ jobs:
       - name: Generate missing Android platform scaffolding
         working-directory: apps/android
         run: flutter create --platforms=android --project-name fylink --org com.fylink --no-pub .
+      - name: Set Android minimum API
+        working-directory: apps/android
+        shell: bash
+        run: |
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 26/' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 26/' android/app/build.gradle
+          fi
       - name: Resolve dependencies
         working-directory: apps/android
         run: flutter pub get
       - name: Analyze
         working-directory: apps/android
         run: flutter analyze
+      - name: Unit tests
+        working-directory: apps/android
+        run: flutter test
       - name: Build debug APK
         working-directory: apps/android
         run: flutter build apk --debug
