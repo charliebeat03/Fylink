@@ -10,20 +10,21 @@
 - [x] Definir mensajes de sesión, pairing, chat y transferencia.
 - [x] Definir política de identidad, TLS mutuo, SAS y pinning como diseño.
 - [x] Definir códigos de error y ejemplos.
+- [x] Crear esqueletos iniciales Flutter y WPF.
+- [x] Implementar codificadores iniciales de frames Dart y C#.
+- [x] Añadir workflow de build y tests Android/WPF.
+- [ ] Ejecutar y corregir builds de ambas plataformas.
 - [ ] Probar TLS mutuo y SAS Android API 26+ ↔ Windows 10/.NET 4.8.
-- [ ] Revisar colisiones de marca y nombre.
-- [ ] Aprobar propuesta visual de icono.
+- [ ] Aprobar icono y revisar colisiones de marca.
 - [ ] Completar pantallas/estados de Figma.
-- [ ] Confirmar estructura de solución y convenciones.
-- [ ] Definir licencia y CI de compilación.
+- [ ] Definir licencia.
 
 ## P1: base técnica
-- [ ] Crear solución Flutter.
-- [ ] Crear solución WPF.
-- [ ] Implementar parser de frames con vectores compartidos.
+- [ ] Completar parser/serializador simétrico con vectores compartidos.
 - [ ] Implementar identidad local y almacenamiento seguro.
 - [ ] Implementar discovery UDP y fallback manual/QR.
 - [ ] Implementar sesión TLS y emparejamiento visual.
+- [ ] Conectar selector de archivos y permisos.
 
 ## P2: primer MVP
 - [ ] Emparejar Android y Windows.
@@ -37,4 +38,4 @@
 - [ ] Cola y concurrencia.
 - [ ] Carpetas, conflictos y recuperación.
 - [ ] Pausa/reanudación segura.
-- [ ] Diagnóstico de red y releases instalables.
+- [ ] Diagnóstico y releases instalables.
