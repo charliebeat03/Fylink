@@ -4,7 +4,11 @@
 - [x] Crear repositorio y primer commit.
 - [x] Confirmar nombre Fylink.
 - [x] Crear primera dirección visual SVG.
+- [x] Crear iconos iniciales para teléfono, PC, Wi-Fi, envío, recepción y archivo.
+- [x] Añadir script y workflow para exportar PNG/ICO.
+- [ ] Ejecutar y validar el workflow de exportación en GitHub Actions.
 - [ ] Revisar colisiones de marca y nombre en territorios de publicación.
+- [ ] Revisar y aprobar la propuesta visual de icono.
 - [ ] Cerrar protocolo, identidad y emparejamiento criptográfico.
 - [ ] Completar pantallas/estados de Figma.
 - [ ] Confirmar estructura de solución Android/Windows y convenciones.
