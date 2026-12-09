@@ -23,7 +23,7 @@ class FylinkFrameCodec {
     required List<int> data,
   }) {
     if (uuidNetworkBytes.length != 16 || sequence < 0 || sequence > 0xffffffff ||
-        offset < 0 || offset > 0xffffffffffffffff || data.isEmpty ||
+        offset < 0 || offset > 0x7fffffffffffffff || data.isEmpty ||
         data.length > maxChunkBytes || data.any((b) => b < 0 || b > 255)) {
       throw const FormatException('Invalid Fylink binary frame fields.');
     }
