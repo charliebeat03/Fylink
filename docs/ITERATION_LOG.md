@@ -46,3 +46,12 @@
 - Añadidos tests Dart de construcción y rechazo de paquetes inválidos.
 - Integrado el archivo de discovery en el proyecto WPF.
 - Próximo paso: integrar discovery en la interfaz y desarrollar pairing con verificación de certificado y SAS.
+
+
+## Iteración 6: lectura robusta del stream TCP
+- Añadido lector Dart que recompone frames aunque TCP entregue el prefijo y el payload en fragmentos separados.
+- El lector conserva bytes sobrantes cuando llegan varios frames en un mismo bloque y valida cada frame antes de entregarlo.
+- Añadido escritor de frames JSON/binarios sobre StreamSink.
+- Añadidas pruebas para fragmentación arbitraria y frames concatenados.
+- CI 48222307137 confirmado verde para Android (analyze, tests, APK debug) y Windows (build WPF).
+- Pendiente: implementar la misma cobertura de stream en Windows ya existente y conectar el handshake/pairing real.
