@@ -41,7 +41,6 @@ La longitud no incluye los cuatro bytes del prefijo. Longitud mínima 1. Para JS
 Cada objeto JSON contiene v, type, id y body. v es el entero 1. id es UUID canónico minúsculo. body es objeto. Los campos desconocidos se ignoran salvo los marcados como requeridos en esta especificación.
 
 ## Mensajes de control
-
 ### Sesión
 - hello: versión, capacidades, identidad pública y nombre visible.
 - hello_ack: versión y capacidades negociadas.
@@ -50,8 +49,8 @@ Cada objeto JSON contiene v, type, id y body. v es el entero 1. id es UUID canó
 - error: código estable, mensaje seguro y referencia opcional.
 
 ### Emparejamiento
-- pair_begin: inicia la verificación visual.
-- pair_confirm: confirma el código de seguridad comparado por los usuarios.
+- pair_begin: certificado público DER del cliente, nonce y firma de prueba de posesión.
+- pair_confirm: confirmación local del código de seguridad.
 - pair_result: resultado y huella fijada.
 - peer_revoke: revocación local de confianza.
 
@@ -69,17 +68,27 @@ Cada objeto JSON contiene v, type, id y body. v es el entero 1. id es UUID canó
 - transfer_cancel: cancelación explícita.
 - transfer_pause / transfer_resume: reservados para una versión posterior.
 
-## Flujo obligatorio
-1. TLS handshake y validación de identidad.
-2. hello / hello_ack y negociación de versión.
-3. Si el peer no está emparejado, ejecutar emparejamiento visual y persistir huella tras confirmación.
-4. El emisor envía transfer_offer.
-5. El receptor valida nombre, tamaño, espacio, permisos y duplicados.
-6. El receptor responde transfer_decision.
-7. Si acepta, responde transfer_ready.
-8. El emisor envía frames binarios consecutivos.
-9. El emisor envía transfer_finish; el receptor calcula SHA-256 local.
-10. Solo si coincide, el receptor publica el archivo mediante rename atómico cuando sea posible y responde transfer_result.
+## Handshake y emparejamiento
+1. El servidor presenta su certificado autofirmado en TLS 1.2+. El cliente valida la huella fijada o retiene la huella candidata para mostrar SAS. No se envía contenido antes del emparejamiento.
+2. hello del servidor incluye versión, capacidades, certificado DER y nonce aleatorio de 32 bytes.
+3. El cliente verifica que el certificado de hello coincide byte por byte con el observado durante el handshake TLS.
+4. El cliente envía pair_begin con su certificado DER y firma RSA-SHA256 PKCS#1 v1.5 del nonce, incluyendo el contexto FYLINK-PAIR-V1 y la huella del servidor.
+5. El servidor valida formato, vigencia, clave pública y firma del certificado cliente.
+6. Ambos calculan SHA-256 de los certificados DER, ordenan las huellas lexicográficamente y calculan el SAS según SECURITY.md.
+7. Ambos muestran el código de seis dígitos. Cada usuario debe compararlo y confirmar localmente. Un solo rechazo cancela.
+8. Tras confirmar en ambos lados, guardar la huella del peer como pin local y responder pair_result.
+9. En contactos futuros, cualquier huella distinta bloquea la conexión y exige volver a emparejar.
+
+Este diseño autentica el servidor durante TLS y prueba la posesión del certificado cliente dentro del canal TLS. No requiere certificado cliente durante el handshake TLS, evitando depender del almacén de certificados de usuario en Windows.
+
+## Flujo de transferencia
+1. Tras pairing correcto, el emisor envía transfer_offer.
+2. El receptor valida nombre, tamaño, espacio, permisos y duplicados.
+3. El receptor responde transfer_decision.
+4. Si acepta, responde transfer_ready.
+5. El emisor envía frames binarios consecutivos.
+6. El emisor envía transfer_finish; el receptor calcula SHA-256 local.
+7. Solo si coincide, el receptor publica el archivo mediante rename atómico cuando sea posible y responde transfer_result.
 
 ## Frame binario
 Payload tipo 0x02:
