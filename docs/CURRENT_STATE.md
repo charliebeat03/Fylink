@@ -7,23 +7,23 @@ La rama foundation/initial-spec contiene documentación, marca y esqueletos de a
 
 ## Implementado en código
 - Android: Flutter/Dart, pantalla inicial, codec de frames JSON/binarios y parser de frames completos.
-- Android: generación de certificado RSA autofirmado, clave persistida con flutter_secure_storage, huella SHA-256 y firma del desafío de pairing.
+- Android: identidad RSA persistente, huella SHA-256 y firma del desafío de pairing.
 - Android: cálculo SAS de seis dígitos con vector de prueba.
+- Android: primitiva TCP/TLS con listener y conexión saliente; la validación del certificado queda delegada al flujo de pairing.
 - Windows: WPF .NET Framework 4.8, codec de frames, lectura exacta, encoder binario y validación JSON.
-- Windows: identidad RSA persistida como PFX protegido por DPAPI, huella y firma de desafío.
+- Windows: identidad RSA persistente protegida con DPAPI, huella y firma de desafío.
 - Windows: cálculo SAS equivalente.
+- Windows: primitiva TCP/TLS 1.2 con listener y conexión saliente; el cliente exige callback explícito de validación del certificado.
 - Vectores byte-exactos compartidos para JSON, binario y SAS.
 - Tests Flutter de framing y SAS.
-- CI para análisis/tests Flutter, APK debug y build WPF.
-- Marca SVG, iconos y exportación PNG/ICO.
+- CI: análisis, tests y compilación APK debug de Android; compilación WPF y artefactos de ambas plataformas.
 
 ## Validación
-- Una compilación WPF anterior fue exitosa antes de incluir los últimos módulos de identidad/SAS; el último intento detectó una referencia de proyecto faltante, ya corregida.
-- Android CI falló por conflicto de versiones de PointyCastle; se alineó la dependencia y se está validando otra vez.
-- No existe todavía listener TCP, TLS en funcionamiento, discovery UDP, pairing UI, chat de red ni transferencia de archivos.
-- No hay APK ni instalador verificados.
-- TLS, firma, SAS y pins aún no han pasado pruebas de interoperabilidad Android API 26+ ↔ Windows 10/.NET 4.8.
-- No hay pruebas en equipos reales.
+- Workflow 48219332938: Android analyze, unit tests, debug APK y subida de artefacto completados correctamente.
+- Workflow 48219332938: compilación WPF y subida de artefacto completadas correctamente.
+- El transporte TLS recién añadido aún debe pasar CI y pruebas de interoperabilidad.
+- No existe todavía discovery UDP/mDNS, pin store, pairing UI, chat de red ni transferencia de archivos.
+- No hay pruebas en equipos reales ni transferencia Android ↔ Windows verificada.
 
 ## Siguiente etapa
-Conseguir CI verde de ambas plataformas. Luego implementar transporte TLS, discovery, confirmación visual de pairing y el flujo de transferencia de una foto con SHA-256.
+Completar handshake de aplicación y validación/pinning de certificados sobre TLS, implementar discovery UDP con fallback manual y conectar ambos motores a la interfaz. Después implementar recepción y envío de archivos por streaming con SHA-256.
