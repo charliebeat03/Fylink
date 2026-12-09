@@ -1,7 +1,7 @@
 name: Build Fylink apps
 on:
   push:
-    branches: [main, foundation/initial-spec]
+    branches: [main]
     paths:
       - 'apps/**'
       - '.github/workflows/build-apps.yml'
