@@ -56,6 +56,23 @@ namespace Fylink.Windows.Security {
       }
     }
 
+    public byte[] GetFingerprintBytes() {
+      using (var sha = SHA256.Create()) return sha.ComputeHash(Certificate.RawData);
+    }
+
+    public byte[] SignPairingChallenge(byte[] nonce, byte[] serverFingerprint) {
+      if (nonce == null || nonce.Length != 32) throw new ArgumentException("Nonce must contain 32 bytes.", nameof(nonce));
+      if (serverFingerprint == null || serverFingerprint.Length != 32) throw new ArgumentException("Fingerprint must contain 32 bytes.", nameof(serverFingerprint));
+      byte[] prefix = Encoding.UTF8.GetBytes("FYLINK-PAIR-V1");
+      byte[] input = new byte[prefix.Length + nonce.Length + serverFingerprint.Length];
+      Buffer.BlockCopy(prefix, 0, input, 0, prefix.Length);
+      Buffer.BlockCopy(nonce, 0, input, prefix.Length, nonce.Length);
+      Buffer.BlockCopy(serverFingerprint, 0, input, prefix.Length + nonce.Length, serverFingerprint.Length);
+      using (RSA rsa = Certificate.GetRSAPrivateKey()) {
+        return rsa.SignData(input, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+      }
+    }
+
     public void Dispose() {
       if (Certificate != null) { Certificate.Dispose(); Certificate = null; }
     }
