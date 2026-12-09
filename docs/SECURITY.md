@@ -29,7 +29,7 @@ La LAN y los hotspots no son confiables por defecto. Cualquier dispositivo puede
 - Dejar la selección de suites TLS al stack del sistema operativo.
 - No implementar criptografía propia.
 - Firma de desafío: RSA-2048 o superior, SHA-256 y PKCS#1 v1.5 para interoperabilidad con los stacks objetivo.
-- Generación de certificados, firma, verificación y SAS deben probarse con vectores compartidos.
+- Generación de certificados y firma deben probarse con vectores compartidos. El SAS tiene un vector compartido en docs/protocol/v1/vectors.json y una prueba Dart.
 
 ## Emparejamiento y revocación
 - Mostrar nombre, plataforma y huella abreviada antes de confirmar.
