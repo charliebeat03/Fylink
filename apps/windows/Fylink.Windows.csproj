@@ -30,6 +30,7 @@
     <Compile Include="MainWindow.xaml.cs"><DependentUpon>MainWindow.xaml</DependentUpon></Compile>
     <Compile Include="Networking\FylinkFrameCodec.cs" />
     <Compile Include="Security\DeviceIdentity.cs" />
+    <Compile Include="Security\PairingSas.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
