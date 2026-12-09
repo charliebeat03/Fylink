@@ -10,8 +10,10 @@
 - [x] Añadir vectores compartidos JSON, binario y SAS.
 - [x] Implementar identidad RSA, fingerprint y firma de desafío en ambas plataformas.
 - [x] Implementar cálculo SAS equivalente.
-- [x] Implementar almacenamiento local de pins: secure storage en Android y DPAPI en Windows.
-- [x] CI verde Android y Windows en workflow 48222307137.
+- [x] Implementar almacenamiento local de pins en Android y Windows.
+- [x] Implementar constructores hello v1 con nonce CSPRNG y validación del hello Android.
+- [x] Incluir PeerPinStore y PairingHandshake en el proyecto WPF.
+- [x] CI verde en workflow 48237609488 para el estado anterior a hello.
 - [ ] Validar TLS y pairing entre plataformas.
 - [ ] Aprobar icono, revisar nombre y definir licencia.
 - [ ] Completar pantallas y estados de Figma.
@@ -19,8 +21,10 @@
 ## P1: conectividad
 - [x] Añadir primitivas TCP/TLS en Android y Windows.
 - [x] Añadir discovery UDP broadcast en Android y Windows.
-- [x] Añadir lector/escritor de frames Dart que tolera lecturas TCP fragmentadas y frames concatenados.
-- [ ] Implementar handshake, validación de certificados y pinning persistente conectado al transporte.
+- [x] Añadir lector/escritor de frames Dart tolerante a lecturas TCP fragmentadas y frames concatenados.
+- [ ] Intercambiar hello/pair_begin automáticamente por TLS.
+- [ ] Implementar verificación de firma cliente también en Android.
+- [ ] Conectar pins a la validación TLS y al resultado del pairing.
 - [ ] Integrar discovery y listeners en ambas interfaces.
 - [ ] Añadir fallback manual IP:puerto y QR.
 - [ ] Implementar pairing con confirmación SAS en ambos extremos.
