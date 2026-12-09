@@ -37,3 +37,12 @@
 - La validación de certificados se mantiene explícita y delegada al emparejamiento; no se habilita confianza automática.
 - La capa aún no implementa discovery, pins persistentes, handshake de aplicación ni transferencias.
 - Próximo paso: validar compilación y añadir pruebas de transporte/flujo de emparejamiento.
+
+
+## Iteración 5: descubrimiento LAN
+- Añadido anuncio UDP broadcast FYLINK1 en puerto 43822 para Android y Windows.
+- Los anuncios incluyen identificador, nombre visible, plataforma, puerto TCP, rango de protocolo y nonce efímero; límite de 1200 bytes.
+- Los paquetes se tratan como datos no confiables y nunca autentican ni autorizan conexión.
+- Añadidos tests Dart de construcción y rechazo de paquetes inválidos.
+- Integrado el archivo de discovery en el proyecto WPF.
+- Próximo paso: integrar discovery en la interfaz y desarrollar pairing con verificación de certificado y SAS.
