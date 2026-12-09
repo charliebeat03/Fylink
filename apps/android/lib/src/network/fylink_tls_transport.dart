@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'device_identity.dart';
+import '../security/device_identity.dart';
 
 /// TLS 1.2+ TCP transport. Certificate acceptance is delegated to the pairing
 /// layer; this class never silently trusts an unknown certificate.
