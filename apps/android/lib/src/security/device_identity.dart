@@ -1,19 +1,15 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:basic_utils/basic_utils.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pointycastle/asymmetric/api.dart';
 
-/// Per-installation identity used by the Fylink TLS and pairing layer.
-///
-/// Private material is stored using the platform secure-storage backend.
-/// Do not log either PEM value or include it in diagnostics.
+/// Per-installation identity used by Fylink TLS and pairing.
+/// Never log private material or include it in diagnostics.
 class DeviceIdentity {
-  const DeviceIdentity({
-    required this.certificatePem,
-    required this.privateKeyPem,
-  });
+  const DeviceIdentity({required this.certificatePem, required this.privateKeyPem});
 
   static const _certificateKey = 'fylink.identity.certificate.v1';
   static const _privateKeyKey = 'fylink.identity.private-key.v1';
@@ -26,12 +22,17 @@ class DeviceIdentity {
   }) async {
     final certificate = await storage.read(key: _certificateKey);
     final privateKey = await storage.read(key: _privateKeyKey);
-
     if (certificate != null && privateKey != null) {
       return DeviceIdentity(certificatePem: certificate, privateKeyPem: privateKey);
     }
 
-    // If either half is missing, rotate the pair instead of combining mismatched material.
+    final generated = generate();
+    await storage.write(key: _certificateKey, value: generated.certificatePem);
+    await storage.write(key: _privateKeyKey, value: generated.privateKeyPem);
+    return generated;
+  }
+
+  static DeviceIdentity generate() {
     final pair = CryptoUtils.generateRSAKeyPair(keySize: 2048);
     final privateRsa = pair.privateKey as RSAPrivateKey;
     final publicRsa = pair.publicKey as RSAPublicKey;
@@ -40,34 +41,15 @@ class DeviceIdentity {
       privateRsa,
       publicRsa,
     );
-    final newCertificate = X509Utils.generateSelfSignedCertificate(
-      privateRsa,
-      csr,
-      3650,
-    );
-    final newPrivateKey = CryptoUtils.encodeRSAPrivateKeyToPem(privateRsa);
-
-    await storage.write(key: _certificateKey, value: newCertificate);
-    await storage.write(key: _privateKeyKey, value: newPrivateKey);
-
-    return DeviceIdentity(
-      certificatePem: newCertificate,
-      privateKeyPem: newPrivateKey,
-    );
+    final certificate = X509Utils.generateSelfSignedCertificate(privateRsa, csr, 3650);
+    final privateKey = CryptoUtils.encodeRSAPrivateKeyToPem(privateRsa);
+    return DeviceIdentity(certificatePem: certificate, privateKeyPem: privateKey);
   }
 
-  SecurityContextMaterial toTlsMaterial() => SecurityContextMaterial(
-        certificateBytes: Uint8List.fromList(utf8.encode(certificatePem)),
-        privateKeyBytes: Uint8List.fromList(utf8.encode(privateKeyPem)),
-      );
-}
-
-class SecurityContextMaterial {
-  const SecurityContextMaterial({
-    required this.certificateBytes,
-    required this.privateKeyBytes,
-  });
-
-  final Uint8List certificateBytes;
-  final Uint8List privateKeyBytes;
+  SecurityContext createServerContext() {
+    final context = SecurityContext(withTrustedRoots: false);
+    context.useCertificateChainBytes(Uint8List.fromList(utf8.encode(certificatePem)));
+    context.usePrivateKeyBytes(Uint8List.fromList(utf8.encode(privateKeyPem)));
+    return context;
+  }
 }
