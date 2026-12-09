@@ -32,6 +32,7 @@ La LAN y los hotspots no son confiables por defecto. Cualquier dispositivo puede
 - Generación de certificados y firma deben probarse con vectores compartidos. El SAS tiene un vector compartido en docs/protocol/v1/vectors.json y una prueba Dart.
 
 ## Emparejamiento y revocación
+- Implementado el almacenamiento local de pins: Android usa flutter_secure_storage y Windows protege el almacén con DPAPI CurrentUser. La capa de persistencia por sí sola no autoriza peers; solo debe llamarse después de confirmación local del SAS y confirmación remota.
 - Mostrar nombre, plataforma y huella abreviada antes de confirmar.
 - Confirmación visual en ambos extremos.
 - Guardar confianza localmente.
