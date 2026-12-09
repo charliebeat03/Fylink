@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 
 void main() => runApp(const FylinkApp());
@@ -10,7 +11,6 @@ class FylinkApp extends StatelessWidget {
     const navy = Color(0xFF081321);
     const panel = Color(0xFF122238);
     const blue = Color(0xFF3987FF);
-    const mint = Color(0xFF56E0C0);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Fylink',
