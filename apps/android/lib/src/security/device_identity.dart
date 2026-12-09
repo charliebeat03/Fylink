@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:basic_utils/basic_utils.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:pointycastle/asymmetric/api.dart';
 
 /// Per-installation identity used by Fylink TLS and pairing.
 /// Never log private material or include it in diagnostics.
