@@ -52,6 +52,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
       - name: Build WPF app
         run: msbuild apps/windows/Fylink.Windows.csproj /p:Configuration=Release /p:RestoreIgnoreFailedSources=true
       - uses: actions/upload-artifact@v4
