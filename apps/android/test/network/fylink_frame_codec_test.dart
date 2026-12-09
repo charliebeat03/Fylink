@@ -4,33 +4,31 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fylink/src/network/fylink_frame_codec.dart';
 
+String hex(List<int> bytes) => bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+
 void main() {
-  test('encodes a JSON frame with big-endian length and kind', () {
+  test('matches the shared v1 JSON frame vector byte-for-byte', () {
     final frame = FylinkFrameCodec.encodeJson({
       'v': 1,
       'type': 'ping',
       'id': 'd1a4c7a2-2b1d-4f63-a55c-7d9f4d2a1001',
       'body': <String, Object?>{},
     });
+    expect(hex(frame), '0000004c017b2276223a312c2274797065223a2270696e67222c226964223a2264316134633761322d326231642d346636332d613535632d376439663464326131303031222c22626f6479223a7b7d7d');
     final view = ByteData.sublistView(frame);
     expect(view.getUint32(0, Endian.big), frame.length - 4);
-    expect(frame[4], FylinkFrameCodec.jsonKind);
     final decoded = FylinkFrameCodec.decodeJsonPayload(Uint8List.sublistView(frame, 5));
     expect(decoded['type'], 'ping');
   });
 
-  test('encodes binary UUID and integer fields in network byte order', () {
-    final uuid = List<int>.generate(16, (i) => i);
+  test('matches the shared v1 binary frame vector byte-for-byte', () {
     final frame = FylinkFrameCodec.encodeBinary(
-      uuidNetworkBytes: uuid, sequence: 7, offset: 0, data: [1, 2, 3],
+      uuidNetworkBytes: List<int>.generate(16, (i) => i),
+      sequence: 7,
+      offset: 0,
+      data: [1, 2, 3],
     );
-    expect(frame[4], FylinkFrameCodec.binaryKind);
-    final payload = Uint8List.sublistView(frame, 5);
-    expect(payload.sublist(0, 16), uuid);
-    final view = ByteData.sublistView(payload);
-    expect(view.getUint32(16, Endian.big), 7);
-    expect(view.getUint64(20, Endian.big), 0);
-    expect(payload.sublist(28), [1, 2, 3]);
+    expect(hex(frame), '0000002002000102030405060708090a0b0c0d0e0f000000070000000000000000010203');
   });
 
   test('rejects malformed control messages', () {
