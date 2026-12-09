@@ -33,6 +33,8 @@
     <Compile Include="Networking\FylinkDiscovery.cs" />
     <Compile Include="Security\DeviceIdentity.cs" />
     <Compile Include="Security\PairingSas.cs" />
+    <Compile Include="Security\PeerPinStore.cs" />
+    <Compile Include="Security\PairingHandshake.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
