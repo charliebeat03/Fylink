@@ -116,7 +116,9 @@ class PairingSessionCoordinator {
       final remoteConfirm = await _readExpected(reader, 'pair_confirm');
       _validateConfirm(remoteConfirm, sas);
       if (!approval.isRejected) {
+        if (!approval.isRejected) {
         await approval.confirmRemote(remoteConfirm['body']['approved'] as bool);
+      }
       }
       if (!approval.isPaired) {
         writer.writeJson(_envelope('pair_result', {'status': 'rejected'}));
@@ -158,7 +160,8 @@ class PairingSessionCoordinator {
         platform: platform,
       );
       writer.writeJson(hello);
-      final nonce = base64Decode(hello['body']['nonce'] as String);
+      final helloBody = hello['body'] as Map<String, Object?>;
+      final nonce = base64Decode(helloBody['nonce'] as String);
 
       final remoteBegin = await _readExpected(reader, 'pair_begin');
       final peer = PairingHandshake.validatePairBegin(
@@ -207,7 +210,9 @@ class PairingSessionCoordinator {
 
       final remoteConfirm = await _readExpected(reader, 'pair_confirm');
       _validateConfirm(remoteConfirm, sas);
-      await approval.confirmRemote(remoteConfirm['body']['approved'] as bool);
+      if (!approval.isRejected) {
+        await approval.confirmRemote(remoteConfirm['body']['approved'] as bool);
+      }
       if (!approval.isPaired) {
         writer.writeJson(_envelope('pair_result', {'status': 'rejected'}));
         throw StateError('Pairing was rejected by one of the devices.');
@@ -259,7 +264,9 @@ class PairingSessionCoordinator {
   static bool _bytesEqual(List<int> a, List<int> b) {
     if (a.length != b.length) return false;
     var difference = 0;
-    for (var i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
+    for (var i = 0; i < a.length; i++) {
+      difference |= a[i] ^ b[i];
+    }
     return difference == 0;
   }
 
