@@ -1,0 +1,106 @@
+# Registro de iteraciones
+
+## Iteración 0 - inicialización
+- Repositorio, documentación, roles especializados, marca SVG y workflow de exportación PNG/ICO.
+- Workflow 48214275142: éxito; artifact con 16 recursos.
+
+## Iteración 1 - protocolo y seguridad
+- Especificación de framing TCP, JSON, chunks, discovery, TLS, firma de desafío, SAS y pinning.
+- Vectores byte-exactos compartidos.
+
+## Iteración 2 - esqueletos y codecs
+- Apps Android Flutter y Windows WPF, codecs y pruebas iniciales.
+- CI para análisis, tests, APK y WPF.
+
+## Iteración 3 - identidad y pairing base
+- Identidad RSA autofirmada y persistente en Android y Windows.
+- SAS de seis dígitos con vector común 945779.
+
+## Iteraciones 4 a 7 - red y persistencia
+- Transporte TLS/TCP, discovery UDP y stream reader/writer.
+- PeerPinStore con Flutter Secure Storage y DPAPI.
+
+## Iteración 8 - primitivas de pairing
+- Firma de desafío, comparación TLS/hello y SAS común.
+
+## Iteración 9 - hello v1
+- Nonce CSPRNG de 32 bytes, certificado DER, huella, capacidades y metadatos.
+- CI 48238856181: analyze, tests, APK debug y build WPF correctos.
+
+## Iteración 10 - validación criptográfica pair_begin
+- Android valida certificado DER X.509, vigencia, RSA >=2048, fingerprint y firma RSA-SHA256 PKCS#1.
+- Windows incorpora validadores de hello y pair_begin con binding TLS, fingerprint y prueba RSA.
+
+## Iteración 11 - aprobación mutua y gate de sesión
+- PairingApproval implementado en Dart y C#.
+- Persistencia de peer pin condicionada a la confirmación local y remota; rechazo bloquea la sesión.
+- PairingSessionGate permite solo mensajes de pairing antes del estado paired.
+
+## Iteración 12 - compatibilidad X.509 y primera revisión CI
+- Android actualizado a tbsCertificate.subjectPublicKeyInfo y tbsCertificate.validity para eliminar avisos de API obsoleta.
+- Windows compiló correctamente.
+- CI 48571051174: Android analyze correcto, 20 tests pasaron y 2 fallaron al verificar firmas RSA; Windows build correcto.
+
+## Iteración 13 - corrección de extracción de clave pública
+- Se detectó que la ruta de extracción de modulus/exponent no verificaba las firmas producidas por la identidad local.
+- Android decodifica el SubjectPublicKeyInfo DER completo desde el campo hexadecimal publicado por basic_utils y comprueba tamaño y exponente antes de verificar RSA-SHA256/PKCS#1. La primera corrección asumió Base64 por error; el parser fuente confirmó que el campo está codificado en hexadecimal y se ajustó.
+- CI 48574673130: analyze, 21 tests, build debug APK y artifact Android correctos; build WPF y artifact Windows correctos. Ambos jobs success.
+
+## Iteración 14 - contrato de pairing de sesión
+- Se documentó el orden host/joiner, prueba de posesión mutua, cálculo/confirmación SAS, persistencia de pins y gate de sesión en `PAIRING_SESSION_PROTOCOL.md`.
+- Se definieron estados de error, comportamiento ante certificados cambiados, mensajes duplicados/fuera de orden y criterios de integración loopback.
+- La especificación no representa implementación ejecutable: el coordinador de sockets sigue pendiente.
+
+## Iteración 15 - identidad de peer y política de cambio de clave
+- `pair_begin` exige `deviceId`, `displayName` y `platform` además del certificado, fingerprint y firma. La identidad persistente se separó del fingerprint en la Iteración 16.
+- Dart y C# validan el mismo contrato y devuelven los metadatos validados para crear el pin sin valores genéricos.
+- Los almacenes de pins permiten buscar por deviceId y rechazar un certificado distinto para un dispositivo ya conocido. La revocación explícita sigue siendo requisito para volver a emparejar una identidad cambiada.
+- Se añadieron aserciones Android para los metadatos de pair_begin. CI debe validar la compilación/análisis tras este cambio.
+
+## Iteración 16 - siguiente
+- Conectar estas primitivas a sockets TLS mediante coordinadores de sesión y pruebas loopback de host/joiner.
+- Añadir pruebas equivalentes en Windows y cerrar el gate de datos hasta resultado mutuo.
+
+
+## Iteración 16 - identidad estable de instalación
+- Se corrigió un defecto de diseño: derivar `deviceId` del fingerprint impedía reconocer una misma instalación después de rotar su certificado.
+- Android persiste un UUID de instalación en Flutter Secure Storage; las instalaciones existentes reciben uno durante la migración sin regenerar el certificado.
+- Windows persiste un UUID independiente protegido con DPAPI.
+- `hello` y `pair_begin` separan el UUID estable del fingerprint criptográfico. Las validaciones comprueban el UUID y calculan el fingerprint desde el certificado.
+- Se añadió una prueba Android de independencia entre deviceId y fingerprint.
+- El coordinador TLS permanece pendiente.
+
+
+## Iteración 18 - coordinador de pairing de sesión
+- Android incorpora `PairingSessionCoordinator` con roles host/joiner sobre `SecureSocket`: hello, pair_begin bilateral, SAS, confirmación bilateral, persistencia del pin, pair_result y apertura del gate.
+- Windows incorpora el coordinador equivalente sobre un `Stream` TLS, con los mismos mensajes, orden y validaciones.
+- El joiner comprueba que el certificado TLS, el hello y el pair_begin del host corresponden a la misma identidad. Ambos lados rechazan frames binarios antes del pairing y cierran el transporte ante errores.
+- La aprobación de usuario se inyecta como callback para mantener la lógica de red separada de la UI.
+- La primera ejecución CI 48582957055 confirmó build WPF correcto, pero el análisis Dart detectó tres detalles de estilo y un acceso nullable en el coordinador. Se corrigieron antes de dar por cerrada la iteración.
+- Pendiente: conectar callbacks a diálogos reales, ejecutar pruebas loopback automatizadas para ambos roles y conectar el coordinador al ciclo de vida de discovery/listener. La implementación no se declara probada en red física.
+
+- La segunda ejecución de CI (48583797757) confirmó build Windows correcto y señaló únicamente dos reglas de estilo Dart en el parser de discovery. Se añadieron bloques explícitos; se vuelve a ejecutar CI antes de cerrar el lote.
+
+
+## Iteración 19 - verificación loopback y endurecimiento del coordinador
+- Se añadió una prueba de integración Dart que crea un servidor TLS loopback y conecta host/joiner mediante certificados efímeros; verifica que ambos extremos muestran el mismo SAS, guardan un pin y abren el gate solo después de la aprobación mutua.
+- Se corrigió una condición redundante en el joiner Dart.
+- Se corrigió el flujo de rechazo del host Windows: una denegación local ya no provoca una segunda confirmación remota sobre una aprobación ya rechazada.
+- Windows ahora aplica timeout al callback de consentimiento además del timeout de lectura de mensajes; la sesión falla cerrando el stream si la UI no responde.
+- CI anterior 48584120661 terminó success en Android y Windows. La nueva prueba se validará en la siguiente ejecución, no se da por pasada antes del resultado.
+
+
+## Iteración 20 - red local Android y pairing desde la interfaz
+- Se incorporó `FylinkNetworkController`: inicia listener TLS y discovery UDP, anuncia cada dos segundos, mantiene la lista de dispositivos cercanos con expiración, acepta conexiones entrantes y permite conectar a dispositivos detectados.
+- La confianza se delega al coordinador de pairing; los anuncios UDP nunca autorizan una conexión. TLS acepta provisionalmente el certificado autofirmado y el coordinador verifica la coincidencia con hello y la prueba RSA antes de solicitar aprobación.
+- La pantalla Android inicia/detiene la búsqueda, muestra equipos detectados y dirección, conecta al seleccionado y presenta el SAS de seis dígitos con opciones explícitas de aceptar/rechazar. La sesión segura se mantiene, pero todavía no transfiere archivos.
+- El workflow añade permisos INTERNET, estado de red, Wi-Fi y multicast al manifiesto Android generado durante CI, y desactiva tráfico HTTP sin cifrar.
+- La integración Windows en su interfaz, el fallback IP/QR y las pruebas en hardware permanecen pendientes.
+
+
+## Iteración 21 - conectividad Windows desde WPF
+- La interfaz Windows dejó de ser un mockup: puede iniciar/detener el listener TLS y discovery UDP, anunciarse en LAN, recibir anuncios de Android/Windows y mantener una lista de equipos recientes.
+- Se añadió conexión saliente al dispositivo seleccionado y fallback manual por host/IP + puerto. Tanto conexiones entrantes como salientes ejecutan el coordinador bilateral y muestran el SAS en un diálogo de confirmación explícita.
+- Las sesiones emparejadas se mantienen abiertas y se reflejan en el estado de la interfaz; el gate todavía no transporta archivos porque el motor de transferencia no está implementado.
+- Se corrigió la propiedad de la identidad Windows: detener el transporte ya no elimina el certificado que pertenece a la aplicación.
+- Pendiente: QR, expiración/gestión visual de sesiones, transferencia binaria y pruebas cruzadas Android↔Windows en equipos reales.

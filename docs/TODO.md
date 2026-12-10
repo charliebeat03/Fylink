@@ -1,0 +1,48 @@
+# TODO priorizado
+
+## P0: fundación y seguridad
+- [x] Repositorio, documentación, marca inicial y scaffolds.
+- [x] Protocolo v1, vectores JSON/binario/SAS y codecs Dart/C#.
+- [x] Identidad RSA persistente, fingerprint y firma de desafío en ambas plataformas.
+- [x] SAS de seis dígitos equivalente y almacenamiento local de pins.
+- [x] Constructores y validadores hello v1 con nonce CSPRNG y binding TLS.
+- [x] Validación pair_begin, certificado X.509, vigencia, RSA >=2048, fingerprint y firma en ambas plataformas.
+- [x] Máquina de aprobación mutua y gate de sesión como componentes aislados.
+- [x] Corregir verificación RSA Android: SubjectPublicKeyInfo hexadecimal, modulus/exponente y firma RSA-SHA256/PKCS#1.
+- [x] Contrato de metadatos obligatorio en pair_begin.
+- [x] UUID persistente independiente del fingerprint en ambas plataformas, base para detectar rotación de certificados.
+- [ ] Integrar handshake y pinning con sockets TLS reales.
+- [ ] Aprobar icono y completar pantallas Figma.
+
+## P1: conectividad
+- [x] Primitivas TCP/TLS y discovery LAN UDP broadcast.
+- [x] Reader/writer Dart tolerante a fragmentación y concatenación TCP.
+- [x] Implementar coordinadores host/joiner `hello/pair_begin/pair_confirm/pair_result` sobre TLS en Dart y C#.
+- [x] Aplicar pinning por deviceId y bloquear certificados cambiados.
+- [x] Conectar coordinadores a listener/discovery Android y diálogos reales de aprobación.
+- [x] Conectar listener/discovery y diálogos de aprobación a la interfaz Windows.
+- [x] Añadir prueba loopback TLS host/joiner con aprobación bilateral y gates.
+- [ ] Añadir pruebas loopback de rechazo, timeout, certificado alterado y errores de almacenamiento.
+- [x] Integrar discovery y listener en la interfaz Android.
+- [x] Integrar discovery, listener TLS y conexión manual IP:puerto en la interfaz Windows.
+- [x] Añadir conexión manual IP:puerto en Android y Windows.
+- [ ] Añadir conexión mediante QR.
+- [x] Añadir permisos Android de red local al manifiesto generado por CI.
+- [ ] Validar compatibilidad de red en Android 8+ y multicast lock en equipos reales.
+
+## P2: MVP
+- [ ] Selector de archivos y recepción con diálogo/SAF.
+- [ ] Emparejar Android y Windows en LAN/hotspot.
+- [ ] Enviar y recibir foto en ambas direcciones.
+- [ ] Progreso, cancelación básica y verificación SHA-256.
+- [ ] Pruebas físicas en Wi-Fi y hotspots.
+
+## P3: producto
+- [ ] Historial local persistente.
+- [ ] Chat local.
+- [ ] Colas, carpetas, conflictos y recuperación.
+- [ ] Pausa/reanudación segura.
+- [ ] Diagnóstico, instaladores y releases.
+
+## Proceso
+- [x] Cadencia de 2-3 iteraciones por actualización, documentación en cada lote y CI revisado antes de informar, registrada en `WORKING_METHOD.md`.

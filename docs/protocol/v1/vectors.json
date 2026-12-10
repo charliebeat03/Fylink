@@ -1,0 +1,21 @@
+{
+  "protocol": "Fylink v1",
+  "description": "Byte-exact test vectors. Hex includes the four-byte big-endian length prefix.",
+  "jsonPing": {
+    "json": "{\"v\":1,\"type\":\"ping\",\"id\":\"d1a4c7a2-2b1d-4f63-a55c-7d9f4d2a1001\",\"body\":{}}",
+    "frameHex": "0000004c017b2276223a312c2274797065223a2270696e67222c226964223a2264316134633761322d326231642d346636332d613535632d376439663464326131303031222c22626f6479223a7b7d7d"
+  },
+  "binaryChunk": {
+    "transferIdNetworkBytesHex": "000102030405060708090a0b0c0d0e0f",
+    "sequence": 7,
+    "offset": 0,
+    "dataHex": "010203",
+    "frameHex": "0000002002000102030405060708090a0b0c0d0e0f000000070000000000000000010203"
+  },
+  "pairingSas": {
+    "fingerprintAHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "fingerprintBHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "nonceHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sas": "945779"
+  }
+}

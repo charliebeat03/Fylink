@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="240" viewBox="0 0 960 240">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#168BFF"/><stop offset="1" stop-color="#28D9F5"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#64F5D1"/><stop offset="1" stop-color="#12BFAE"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8 8) scale(.42)">
+    <path d="M150 178c0-39 42-62 78-45l125 59c38 18 42 65 7 88L184 384c-36 23-81-2-76-44 2-17 12-31 27-41l137-87-88-42c-19-9-34-2-34 8Z" fill="url(#blue)"/>
+    <path d="M362 334c0 39-42 62-78 45l-125-59c-38-18-42-65-7-88l176-104c36-23 81 2 76 44-2 17-12 31-27 41l-137 87 88 42c19 9 34 2 34-8Z" fill="url(#mint)"/>
+    <path d="M189 256h134" stroke="#E9FFFF" stroke-width="19" stroke-linecap="round" opacity=".72"/>
+  </g>
+  <text x="250" y="160" font-family="Inter,Segoe UI,sans-serif" font-size="112" font-weight="700" letter-spacing="-5" fill="#EAF7FF">Fylink</text>
+</svg>
