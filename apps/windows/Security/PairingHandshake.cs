@@ -21,7 +21,7 @@ namespace Fylink.Windows.Security {
       byte[] certificateDer = identity.Certificate.RawData;
       string fingerprint = identity.GetSha256Fingerprint();
       var body = new Dictionary<string, object> {
-        { "protocolMin", 1 }, { "protocolMax", 1 }, { "deviceId", fingerprint },
+        { "protocolMin", 1 }, { "protocolMax", 1 }, { "deviceId", identity.DeviceId },
         { "displayName", displayName.Trim() }, { "platform", "windows" },
         { "tcpPort", tcpPort }, { "certificateDer", Convert.ToBase64String(certificateDer) },
         { "nonce", Convert.ToBase64String(nonce) },
@@ -50,7 +50,7 @@ namespace Fylink.Windows.Security {
         { "id", Guid.NewGuid().ToString("D").ToLowerInvariant() },
         { "body", new Dictionary<string, object> {
           { "certificateDer", Convert.ToBase64String(identity.Certificate.RawData) },
-          { "fingerprint", ownFingerprint }, { "deviceId", ownFingerprint },
+          { "fingerprint", ownFingerprint }, { "deviceId", identity.DeviceId },
           { "displayName", displayName.Trim() }, { "platform", platform },
           { "signature", Convert.ToBase64String(signature) }
         }}
@@ -128,7 +128,7 @@ namespace Fylink.Windows.Security {
       byte[] fingerprint = GetFingerprint(certificateDer);
       string fingerprintText = "sha256:" + BitConverter.ToString(fingerprint).Replace("-", "").ToLowerInvariant();
       if (!String.Equals((string)body["fingerprint"], fingerprintText, StringComparison.Ordinal) ||
-          !String.Equals((string)body["deviceId"], fingerprintText, StringComparison.Ordinal))
+          !Guid.TryParseExact((string)body["deviceId"], "D", out _))
         throw new InvalidOperationException("Client certificate fingerprint mismatch.");
       string displayName = (string)body["displayName"];
       string platform = (string)body["platform"];
@@ -138,7 +138,7 @@ namespace Fylink.Windows.Security {
       if (!VerifyClientProof(certificateDer, nonce, GetFingerprint(serverCertificateDer), signature))
         throw new InvalidOperationException("Client proof of possession is invalid.");
 
-      return new PairBeginPeer(certificateDer, fingerprintText, displayName, platform);
+      return new PairBeginPeer(certificateDer, fingerprintText, (string)body["deviceId"], displayName, platform);
     }
 
     public static ServerHelloData ValidateServerHello(
@@ -164,9 +164,9 @@ namespace Fylink.Windows.Security {
             !TlsCertificateMatchesHello(tlsCertificateDer, certificate))
           throw new InvalidOperationException("Invalid or mismatched Fylink server hello.");
         string fingerprint = "sha256:" + BitConverter.ToString(GetFingerprint(certificate)).Replace("-", "").ToLowerInvariant();
-        if (!String.Equals(deviceId, fingerprint, StringComparison.Ordinal))
+        if (!Guid.TryParseExact(deviceId, "D", out _))
           throw new InvalidOperationException("Server identity fingerprint mismatch.");
-        return new ServerHelloData(nonce, certificate, fingerprint, displayName, platform, port);
+        return new ServerHelloData(nonce, certificate, fingerprint, deviceId, displayName, platform, port);
       } catch (KeyNotFoundException) {
         throw new InvalidOperationException("Incomplete Fylink server hello.");
       } catch (FormatException) {
@@ -187,10 +187,11 @@ namespace Fylink.Windows.Security {
     public byte[] CertificateDer { get; private set; }
     public string DeviceId { get; private set; }
     public string Fingerprint { get; private set; }
+    public string DeviceId { get; private set; }
     public string DisplayName { get; private set; }
     public string Platform { get; private set; }
-    public PairBeginPeer(byte[] certificate, string fingerprint, string displayName, string platform) {
-      CertificateDer = certificate; Fingerprint = fingerprint; DeviceId = fingerprint;
+    public PairBeginPeer(byte[] certificate, string fingerprint, string deviceId, string displayName, string platform) {
+      CertificateDer = certificate; Fingerprint = fingerprint; DeviceId = deviceId;
       DisplayName = displayName; Platform = platform;
     }
   }
@@ -199,11 +200,12 @@ namespace Fylink.Windows.Security {
     public byte[] Nonce { get; private set; }
     public byte[] CertificateDer { get; private set; }
     public string Fingerprint { get; private set; }
+    public string DeviceId { get; private set; }
     public string DisplayName { get; private set; }
     public string Platform { get; private set; }
     public int TcpPort { get; private set; }
-    public ServerHelloData(byte[] nonce, byte[] certificate, string fingerprint, string name, string platform, int port) {
-      Nonce = nonce; CertificateDer = certificate; Fingerprint = fingerprint;
+    public ServerHelloData(byte[] nonce, byte[] certificate, string fingerprint, string deviceId, string name, string platform, int port) {
+      Nonce = nonce; CertificateDer = certificate; Fingerprint = fingerprint; DeviceId = deviceId;
       DisplayName = name; Platform = platform; TcpPort = port;
     }
   }

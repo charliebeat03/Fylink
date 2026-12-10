@@ -43,7 +43,7 @@ class PairingHandshake {
       'body': {
         'protocolMin': protocolVersion,
         'protocolMax': protocolVersion,
-        'deviceId': identity.fingerprint,
+        'deviceId': identity.deviceId,
         'displayName': displayName.trim(),
         'platform': platform,
         'tcpPort': tcpPort,
@@ -81,7 +81,7 @@ class PairingHandshake {
       helloCertificateDer: certificate,
     );
     final fingerprint = 'sha256:${sha256.convert(certificate)}';
-    if (body['deviceId'] != fingerprint) {
+    if (!_isUuid(body['deviceId'] as String)) {
       throw const FormatException('Server identity fingerprint mismatch.');
     }
     final port = body['tcpPort'] as int;
@@ -95,6 +95,7 @@ class PairingHandshake {
       'nonce': nonce,
       'certificateDer': certificate,
       'fingerprint': fingerprint,
+      'deviceId': body['deviceId'] as String,
       'displayName': name,
       'platform': platform,
       'tcpPort': port,
@@ -161,7 +162,7 @@ class PairingHandshake {
       throw const FormatException('Client certificate is too large.');
     }
     final fingerprint = 'sha256:${sha256.convert(certificate)}';
-    if (body['fingerprint'] != fingerprint || body['deviceId'] != fingerprint) {
+    if (body['fingerprint'] != fingerprint || !_isUuid(body['deviceId'] as String)) {
       throw const FormatException('Client certificate fingerprint mismatch.');
     }
     final displayName = body['displayName'] as String;
@@ -186,7 +187,7 @@ class PairingHandshake {
     return {
       'certificateDer': certificate,
       'fingerprint': fingerprint,
-      'deviceId': fingerprint,
+      'deviceId': body['deviceId'] as String,
       'displayName': displayName,
       'platform': platform,
     };
@@ -286,7 +287,7 @@ class PairingHandshake {
       'body': {
         'certificateDer': base64Encode(identity.certificateDer),
         'fingerprint': identity.fingerprint,
-        'deviceId': identity.fingerprint,
+        'deviceId': identity.deviceId,
         'displayName': displayName.trim(),
         'platform': platform,
         'signature': base64Encode(signature),

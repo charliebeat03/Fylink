@@ -9,8 +9,9 @@ namespace Fylink.Windows.Security {
   public sealed class DeviceIdentity : IDisposable {
     private const string FileName = "identity.dat";
     public X509Certificate2 Certificate { get; private set; }
+    public string DeviceId { get; private set; }
 
-    private DeviceIdentity(X509Certificate2 certificate) { Certificate = certificate; }
+    private DeviceIdentity(X509Certificate2 certificate, string deviceId) { Certificate = certificate; DeviceId = deviceId; }
 
     public static DeviceIdentity LoadOrCreate() {
       string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fylink");
@@ -22,7 +23,7 @@ namespace Fylink.Windows.Security {
           byte[] protectedBytes = File.ReadAllBytes(path);
           byte[] pfx = ProtectedData.Unprotect(protectedBytes, null, DataProtectionScope.CurrentUser);
           return new DeviceIdentity(new X509Certificate2(pfx, String.Empty,
-            X509KeyStorageFlags.Exportable | X509KeyStorageFlags.PersistKeySet));
+            X509KeyStorageFlags.Exportable | X509KeyStorageFlags.PersistKeySet), LoadOrCreateDeviceId(folder));
         } catch (CryptographicException) {
           // Corrupt or inaccessible identity: do not silently reuse invalid key material.
           throw new InvalidDataException("The saved Fylink identity cannot be opened. Remove the local identity file to create a new pairing identity.");
@@ -48,6 +49,21 @@ namespace Fylink.Windows.Security {
             X509KeyStorageFlags.Exportable | X509KeyStorageFlags.PersistKeySet));
         }
       }
+    }
+
+    private static string LoadOrCreateDeviceId(string folder) {
+      string path = Path.Combine(folder, "device-id.dat");
+      if (File.Exists(path)) {
+        try {
+          string saved = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser));
+          Guid parsed;
+          if (!Guid.TryParseExact(saved, "D", out parsed)) throw new InvalidDataException("Invalid saved Fylink device ID.");
+          return parsed.ToString("D").ToLowerInvariant();
+        } catch (CryptographicException) { throw new InvalidDataException("The saved Fylink device ID cannot be opened."); }
+      }
+      string created = Guid.NewGuid().ToString("D").ToLowerInvariant();
+      File.WriteAllBytes(path, ProtectedData.Protect(Encoding.UTF8.GetBytes(created), null, DataProtectionScope.CurrentUser));
+      return created;
     }
 
     public string GetSha256Fingerprint() {
