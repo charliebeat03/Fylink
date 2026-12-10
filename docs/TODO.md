@@ -20,7 +20,8 @@
 - [x] Implementar coordinadores host/joiner `hello/pair_begin/pair_confirm/pair_result` sobre TLS en Dart y C#.
 - [x] Aplicar pinning por deviceId y bloquear certificados cambiados.
 - [ ] Conectar coordinadores a listeners/discovery y diálogos reales de aprobación.
-- [ ] Añadir pruebas loopback host/joiner, rechazo, timeout y errores de almacenamiento.
+- [x] Añadir prueba loopback TLS host/joiner con aprobación bilateral y gates.
+- [ ] Añadir pruebas loopback de rechazo, timeout, certificado alterado y errores de almacenamiento.
 - [ ] Integrar discovery y listeners en ambas interfaces.
 - [ ] Añadir conexión manual IP:puerto y QR.
 - [ ] Añadir permisos de red Android y validar compatibilidad Android 8+.

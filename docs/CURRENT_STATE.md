@@ -18,15 +18,15 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - Windows: UUID persistente de instalación protegido con DPAPI.
 - Windows: PairingApproval y PairingSessionGate equivalentes; el pin solo se persiste tras confirmación local y remota.
 - Método de trabajo, cadencia y control de entregables documentados en `WORKING_METHOD.md`.
-- CI 48574673130 sobre commit `c218e6679a14b7c5ab9f96823500a1290288a49f`: Android analyze, tests, APK debug y artifact correctos; build WPF y artifact correctos. Ambos jobs terminaron en success.
+- CI 48584120661 sobre commit `8d7f3cef3c51be03bb4fc1b3f312436fce0093a1`: Android analyze, unit tests, APK debug y artifact correctos; build WPF y artifact correctos. Ambos jobs terminaron en success.
 
 ## Límites y pendientes
 - Los coordinadores de pairing host/joiner ya implementan el intercambio `hello/pair_begin/pair_confirm/pair_result` sobre sockets/streams TLS en Dart y C#.
-- Los coordinadores aún no están conectados a los controladores de red y pantallas de aprobación de las aplicaciones.
+- Los coordinadores están implementados en Dart/C# y la prueba loopback Android ejecuta el intercambio TLS host/joiner con confirmación SAS y apertura de ambos gates.
 - La especificación de integración y sus criterios de aceptación están en `PAIRING_SESSION_PROTOCOL.md`.
 - La política de pins se aplica desde los coordinadores y los sockets se cierran ante errores de handshake.
 - Falta integrar discovery/listeners y coordinadores con la lista de dispositivos en ambas interfaces, además de IP/QR manual.
-- Falta probar el handshake completo con sockets loopback en CI y con Android↔Windows físicos.
+- La prueba loopback automatizada Android↔Android valida el protocolo y TLS en CI; falta la prueba cruzada real Android↔Windows en equipos físicos y automatizarla desde un runner Windows.
 - Falta selector de archivos y transferencia real con progreso y SHA-256.
 - No se han realizado pruebas cruzadas en dispositivos físicos.
 - No entregar builds ni declarar la app lista para probar hasta completar el flujo Android↔Windows.

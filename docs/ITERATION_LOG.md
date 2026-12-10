@@ -80,3 +80,11 @@
 - Pendiente: conectar callbacks a diálogos reales, ejecutar pruebas loopback automatizadas para ambos roles y conectar el coordinador al ciclo de vida de discovery/listener. La implementación no se declara probada en red física.
 
 - La segunda ejecución de CI (48583797757) confirmó build Windows correcto y señaló únicamente dos reglas de estilo Dart en el parser de discovery. Se añadieron bloques explícitos; se vuelve a ejecutar CI antes de cerrar el lote.
+
+
+## Iteración 19 - verificación loopback y endurecimiento del coordinador
+- Se añadió una prueba de integración Dart que crea un servidor TLS loopback y conecta host/joiner mediante certificados efímeros; verifica que ambos extremos muestran el mismo SAS, guardan un pin y abren el gate solo después de la aprobación mutua.
+- Se corrigió una condición redundante en el joiner Dart.
+- Se corrigió el flujo de rechazo del host Windows: una denegación local ya no provoca una segunda confirmación remota sobre una aprobación ya rechazada.
+- Windows ahora aplica timeout al callback de consentimiento además del timeout de lectura de mensajes; la sesión falla cerrando el stream si la UI no responde.
+- CI anterior 48584120661 terminó success en Android y Windows. La nueva prueba se validará en la siguiente ejecución, no se da por pasada antes del resultado.

@@ -51,7 +51,7 @@ namespace Fylink.Windows.Security {
             !PairingHandshake.TlsCertificateMatchesHello(peer.CertificateDer, server.CertificateDer))
           throw new InvalidDataException("TLS, hello and pair_begin identities differ.");
         string sas = PairingSas.Calculate(identity.GetFingerprintBytes(), PairingHandshake.GetFingerprint(server.CertificateDer), server.Nonce);
-        bool approved = await consent(new PairingPeerInfo(server.DeviceId, server.DisplayName, server.Platform, server.Fingerprint), sas, known).ConfigureAwait(false);
+        bool approved = await AwaitConsent(consent(new PairingPeerInfo(server.DeviceId, server.DisplayName, server.Platform, server.Fingerprint), sas, known), token).ConfigureAwait(false);
         var approval = new PairingApproval(ToPin(server.DeviceId, server.DisplayName, server.Platform, server.Fingerprint), pins.SaveApprovedPeer);
         approval.ConfirmLocal(approved);
         await WriteJson(stream, Envelope("pair_confirm", new Dictionary<string, object>{{"approved",approved},{"sas",sas}}), token).ConfigureAwait(false);
@@ -85,13 +85,13 @@ namespace Fylink.Windows.Security {
         bool known = pins.FindByDeviceId(peer.DeviceId) != null;
         await WriteJson(stream, PairingHandshake.CreatePairBegin(identity, nonce, peer.CertificateDer, displayName, platform), token).ConfigureAwait(false);
         string sas = PairingSas.Calculate(identity.GetFingerprintBytes(), PairingHandshake.GetFingerprint(peer.CertificateDer), nonce);
-        bool approved = await consent(new PairingPeerInfo(peer.DeviceId, peer.DisplayName, peer.Platform, peer.Fingerprint), sas, known).ConfigureAwait(false);
+        bool approved = await AwaitConsent(consent(new PairingPeerInfo(peer.DeviceId, peer.DisplayName, peer.Platform, peer.Fingerprint), sas, known), token).ConfigureAwait(false);
         var approval = new PairingApproval(ToPin(peer.DeviceId, peer.DisplayName, peer.Platform, peer.Fingerprint), pins.SaveApprovedPeer);
         approval.ConfirmLocal(approved);
         await WriteJson(stream, Envelope("pair_confirm", new Dictionary<string, object>{{"approved",approved},{"sas",sas}}), token).ConfigureAwait(false);
         var confirm = await ReadExpected(stream, "pair_confirm", token).ConfigureAwait(false);
         ValidateConfirm(confirm, sas);
-        approval.ConfirmRemote((bool)((IDictionary<string, object>)confirm["body"])["approved"]);
+        if (!approval.IsRejected) approval.ConfirmRemote((bool)((IDictionary<string, object>)confirm["body"])["approved"]);
         if (!approval.IsPaired) {
           await WriteJson(stream, Envelope("pair_result", new Dictionary<string, object>{{"status","rejected"}}), token).ConfigureAwait(false);
           throw new InvalidOperationException("Pairing rejected.");
@@ -103,6 +103,20 @@ namespace Fylink.Windows.Security {
         if (!gate.AllowsBinary() || !gate.AllowsControl("transfer_offer")) throw new InvalidOperationException("Pairing gate did not open.");
         return gate;
       } catch { try { stream.Dispose(); } catch { } throw; }
+    }
+
+    private async Task<bool> AwaitConsent(Task<bool> consentTask, CancellationToken token) {
+      if (consentTask == null) throw new InvalidOperationException("Pairing consent callback returned no task.");
+      using (var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(token)) {
+        Task delay = Task.Delay(timeout, timeoutCts.Token);
+        Task completed = await Task.WhenAny(consentTask, delay).ConfigureAwait(false);
+        if (completed != consentTask) {
+          token.ThrowIfCancellationRequested();
+          throw new TimeoutException("Pairing approval timed out.");
+        }
+        timeoutCts.Cancel();
+        return await consentTask.ConfigureAwait(false);
+      }
     }
 
     private async Task<IDictionary<string, object>> ReadExpected(Stream stream, string type, CancellationToken token) {
