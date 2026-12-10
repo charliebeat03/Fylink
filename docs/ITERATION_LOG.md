@@ -78,3 +78,5 @@
 - La aprobación de usuario se inyecta como callback para mantener la lógica de red separada de la UI.
 - La primera ejecución CI 48582957055 confirmó build WPF correcto, pero el análisis Dart detectó tres detalles de estilo y un acceso nullable en el coordinador. Se corrigieron antes de dar por cerrada la iteración.
 - Pendiente: conectar callbacks a diálogos reales, ejecutar pruebas loopback automatizadas para ambos roles y conectar el coordinador al ciclo de vida de discovery/listener. La implementación no se declara probada en red física.
+
+- La segunda ejecución de CI (48583797757) confirmó build Windows correcto y señaló únicamente dos reglas de estilo Dart en el parser de discovery. Se añadieron bloques explícitos; se vuelve a ejecutar CI antes de cerrar el lote.
