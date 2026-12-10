@@ -30,15 +30,24 @@
 ## Iteración 10 - validación criptográfica pair_begin
 - Android valida certificado DER X.509, vigencia, RSA >=2048, fingerprint y firma RSA-SHA256 PKCS#1.
 - Windows incorpora validadores de hello y pair_begin con binding TLS, fingerprint y prueba RSA.
-- Tests Android para firma válida, nonce alterado, firma alterada y fingerprint manipulado.
 
 ## Iteración 11 - aprobación mutua y gate de sesión
 - PairingApproval implementado en Dart y C#.
 - Persistencia de peer pin condicionada a la confirmación local y remota; rechazo bloquea la sesión.
-- PairingSessionGate permite solo mensajes de pairing antes del estado paired y bloquea frames binarios y datos de aplicación.
-- Tests Dart para aprobación unilateral, aprobación mutua, rechazo y fallo de persistencia.
+- PairingSessionGate permite solo mensajes de pairing antes del estado paired.
 
-## Iteración 12 - compatibilidad X.509 y revisión CI
+## Iteración 12 - compatibilidad X.509 y primera revisión CI
 - Android actualizado a tbsCertificate.subjectPublicKeyInfo y tbsCertificate.validity para eliminar avisos de API obsoleta.
-- Windows ya compiló correctamente con PairingApproval.
-- Nueva ejecución CI pendiente para verificar conjuntamente iteraciones 10, 11 y 12.
+- Windows compiló correctamente.
+- CI 48571051174: Android analyze correcto, 20 tests pasaron y 2 fallaron al verificar firmas RSA; Windows build correcto.
+
+## Iteración 13 - corrección de extracción de clave pública
+- Se detectó que la ruta de extracción de modulus/exponent no verificaba las firmas producidas por la identidad local.
+- Android ahora decodifica el SubjectPublicKeyInfo DER completo del certificado y comprueba que tamaño y exponente coinciden con los metadatos X.509 antes de verificar RSA-SHA256/PKCS#1.
+- Pendiente: ejecutar tests y CI de esta corrección antes de marcarla validada.
+
+## Iteración 14 - siguiente
+- Implementar coordinador de pairing sobre sockets TLS y conectar aprobación, persistencia de pins y gate.
+
+## Iteración 15 - siguiente
+- Integrar discovery y listener con las interfaces Android/Windows, con conexión manual como fallback.

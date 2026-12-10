@@ -222,11 +222,16 @@ class PairingHandshake {
           instant.isAfter(tbs.validity.notAfter.toUtc())) {
         return false;
       }
-      final modulus = X509Utils.getModulusFromRSAX509Pem(pem);
-      final publicKey = RSAPublicKey(
-        modulus,
-        BigInt.from(publicKeyInfo.exponent!),
-      );
+      // SubjectPublicKeyInfo.bytes contains the complete DER-encoded
+      // SubjectPublicKeyInfo. Parse that structure directly instead of
+      // reconstructing a key from separately decoded modulus/exponent fields.
+      // This keeps the verified key byte-for-byte tied to the certificate.
+      final spkiDer = Uint8List.fromList(base64Decode(publicKeyInfo.bytes!));
+      final publicKey = CryptoUtils.rsaPublicKeyFromDERBytes(spkiDer);
+      if (publicKey.modulus.bitLength != publicKeyInfo.length ||
+          publicKey.exponent != BigInt.from(publicKeyInfo.exponent!)) {
+        return false;
+      }
       final serverFingerprint = sha256.convert(serverCertificateDer).bytes;
       return CryptoUtils.rsaVerify(
         publicKey,

@@ -35,7 +35,6 @@ Cada objeto JSON contiene v=1, type, id UUID canónico minúsculo y body objeto.
 - Pairing: pair_begin, pair_confirm, pair_result, peer_revoke.
 - Chat: chat_send, chat_ack.
 - Transferencia: transfer_offer, transfer_decision, transfer_ready, transfer_finish, transfer_result, transfer_cancel.
-- Transferencias pausadas/reanudadas se reservan para versión posterior.
 
 ## Handshake
 1. Servidor presenta certificado autofirmado TLS 1.2+.
@@ -49,7 +48,7 @@ Cada objeto JSON contiene v=1, type, id UUID canónico minúsculo y body objeto.
 9. Antes de ese estado, solo se permiten mensajes del handshake, error y cierre. Se rechazan chat, transferencias y frames binarios.
 10. En futuras conexiones, la huella fijada debe coincidir exactamente; una huella distinta bloquea la sesión y requiere emparejamiento explícito.
 
-La aprobación mutua se representa en PairingApproval. PairingSessionGate bloquea datos de aplicación hasta que el pin se haya persistido. Estos componentes aún deben conectarse al bucle real de lectura/escritura TLS.
+La aprobación mutua y el gate están modelados en componentes Dart/C#, pero aún no están conectados al bucle real de lectura/escritura TLS. El servidor no solicita certificado cliente a nivel TLS; la identidad del cliente se autentica mediante pair_begin y su firma de posesión dentro del canal TLS.
 
 ## Transferencia
 1. Emisor envía transfer_offer con ID, nombre, tamaño, SHA-256, MIME informativo y tipo file.
