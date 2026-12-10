@@ -187,7 +187,6 @@ namespace Fylink.Windows.Security {
     public byte[] CertificateDer { get; private set; }
     public string DeviceId { get; private set; }
     public string Fingerprint { get; private set; }
-    public string DeviceId { get; private set; }
     public string DisplayName { get; private set; }
     public string Platform { get; private set; }
     public PairBeginPeer(byte[] certificate, string fingerprint, string deviceId, string displayName, string platform) {
