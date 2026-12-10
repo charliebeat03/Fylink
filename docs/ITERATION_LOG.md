@@ -76,4 +76,5 @@
 - Windows incorpora el coordinador equivalente sobre un `Stream` TLS, con los mismos mensajes, orden y validaciones.
 - El joiner comprueba que el certificado TLS, el hello y el pair_begin del host corresponden a la misma identidad. Ambos lados rechazan frames binarios antes del pairing y cierran el transporte ante errores.
 - La aprobación de usuario se inyecta como callback para mantener la lógica de red separada de la UI.
+- La primera ejecución CI 48582957055 confirmó build WPF correcto, pero el análisis Dart detectó tres detalles de estilo y un acceso nullable en el coordinador. Se corrigieron antes de dar por cerrada la iteración.
 - Pendiente: conectar callbacks a diálogos reales, ejecutar pruebas loopback automatizadas para ambos roles y conectar el coordinador al ciclo de vida de discovery/listener. La implementación no se declara probada en red física.

@@ -115,7 +115,9 @@ class PairingSessionCoordinator {
 
       final remoteConfirm = await _readExpected(reader, 'pair_confirm');
       _validateConfirm(remoteConfirm, sas);
-      await approval.confirmRemote(remoteConfirm['body']['approved'] as bool);
+      if (!approval.isRejected) {
+        await approval.confirmRemote(remoteConfirm['body']['approved'] as bool);
+      }
       if (!approval.isPaired) {
         writer.writeJson(_envelope('pair_result', {'status': 'rejected'}));
         throw StateError('Pairing was rejected by one of the devices.');

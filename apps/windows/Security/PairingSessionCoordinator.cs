@@ -57,7 +57,7 @@ namespace Fylink.Windows.Security {
         await WriteJson(stream, Envelope("pair_confirm", new Dictionary<string, object>{{"approved",approved},{"sas",sas}}), token).ConfigureAwait(false);
         var confirm = await ReadExpected(stream, "pair_confirm", token).ConfigureAwait(false);
         ValidateConfirm(confirm, sas);
-        approval.ConfirmRemote((bool)((IDictionary<string, object>)confirm["body"])["approved"]);
+        if (!approval.IsRejected) approval.ConfirmRemote((bool)((IDictionary<string, object>)confirm["body"])["approved"]);
         if (!approval.IsPaired) {
           await WriteJson(stream, Envelope("pair_result", new Dictionary<string, object>{{"status","rejected"}}), token).ConfigureAwait(false);
           throw new InvalidOperationException("Pairing rejected.");

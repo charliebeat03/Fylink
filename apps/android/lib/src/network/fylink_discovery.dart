@@ -96,7 +96,9 @@ class FylinkDiscoveredDevice {
           value['deviceId'] is! String || value['displayName'] is! String ||
           value['platform'] is! String || value['tcpPort'] is! int ||
           value['protocolMin'] is! int || value['protocolMax'] is! int ||
-          value['nonce'] is! String) return null;
+          value['nonce'] is! String) {
+        return null;
+      }
       final id = value['deviceId'] as String;
       final name = value['displayName'] as String;
       final platform = value['platform'] as String;
@@ -105,7 +107,9 @@ class FylinkDiscoveredDevice {
       if (!FylinkDiscovery._uuid.hasMatch(id) || name.trim().isEmpty || name.length > 64 ||
           (platform != 'android' && platform != 'windows') || nonce.length < 16 ||
           port < 1 || port > 65535 || (value['protocolMin'] as int) > 1 ||
-          (value['protocolMax'] as int) < 1) return null;
+          (value['protocolMax'] as int) < 1) {
+        return null;
+      }
       return FylinkDiscoveredDevice(
         deviceId: id, displayName: name, platform: platform, address: address, tcpPort: port,
       );
