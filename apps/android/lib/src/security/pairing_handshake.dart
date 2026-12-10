@@ -149,9 +149,9 @@ class PairingHandshake {
       throw const FormatException('Invalid Fylink pair_begin envelope.');
     }
     final body = message['body'] as Map<String, dynamic>;
-    if (body['certificateDer'] is! String ||
-        body['fingerprint'] is! String ||
-        body['signature'] is! String) {
+    if (body['certificateDer'] is! String || body['fingerprint'] is! String ||
+        body['signature'] is! String || body['deviceId'] is! String ||
+        body['displayName'] is! String || body['platform'] is! String) {
       throw const FormatException('Incomplete Fylink pair_begin.');
     }
     final certificate = _decodeBase64(
@@ -161,8 +161,14 @@ class PairingHandshake {
       throw const FormatException('Client certificate is too large.');
     }
     final fingerprint = 'sha256:${sha256.convert(certificate)}';
-    if (body['fingerprint'] != fingerprint) {
+    if (body['fingerprint'] != fingerprint || body['deviceId'] != fingerprint) {
       throw const FormatException('Client certificate fingerprint mismatch.');
+    }
+    final displayName = body['displayName'] as String;
+    final platform = body['platform'] as String;
+    if (displayName.trim().isEmpty || displayName.length > 64 ||
+        (platform != 'android' && platform != 'windows')) {
+      throw const FormatException('Invalid client identity metadata.');
     }
     final signature = _decodeBase64(
       body['signature'] as String, null, 'client signature',
@@ -180,12 +186,9 @@ class PairingHandshake {
     return {
       'certificateDer': certificate,
       'fingerprint': fingerprint,
-      'displayName': body['displayName'] is String
-          ? body['displayName'] as String
-          : 'Dispositivo Fylink',
-      'platform': body['platform'] is String
-          ? body['platform'] as String
-          : 'unknown',
+      'deviceId': fingerprint,
+      'displayName': displayName,
+      'platform': platform,
     };
   }
 
@@ -262,10 +265,14 @@ class PairingHandshake {
     required String messageId,
     required List<int> nonce,
     required List<int> serverCertificateDer,
+    required String displayName,
+    required String platform,
   }) async {
     if (!_isUuid(messageId)) throw ArgumentError.value(messageId, 'messageId');
-    if (nonce.length != 32 || serverCertificateDer.isEmpty) {
-      throw ArgumentError('Invalid server challenge.');
+    if (nonce.length != 32 || serverCertificateDer.isEmpty ||
+        displayName.trim().isEmpty || displayName.length > 64 ||
+        (platform != 'android' && platform != 'windows')) {
+      throw ArgumentError('Invalid server challenge or local identity metadata.');
     }
     final serverFingerprint = sha256.convert(serverCertificateDer).bytes;
     final signature = identity.signPairingChallenge(
@@ -279,6 +286,9 @@ class PairingHandshake {
       'body': {
         'certificateDer': base64Encode(identity.certificateDer),
         'fingerprint': identity.fingerprint,
+        'deviceId': identity.fingerprint,
+        'displayName': displayName.trim(),
+        'platform': platform,
         'signature': base64Encode(signature),
       },
     };

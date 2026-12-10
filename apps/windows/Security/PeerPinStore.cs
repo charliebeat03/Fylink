@@ -48,6 +48,16 @@ namespace Fylink.Windows.Security {
       return List().Any(p => String.Equals(p.Fingerprint, fingerprint, StringComparison.Ordinal));
     }
 
+    public PeerPinRecord FindByDeviceId(string deviceId) {
+      return List().FirstOrDefault(p => String.Equals(p.DeviceId, deviceId, StringComparison.Ordinal));
+    }
+
+    public void EnsureFingerprintUnchanged(string deviceId, string fingerprint) {
+      PeerPinRecord previous = FindByDeviceId(deviceId);
+      if (previous != null && !String.Equals(previous.Fingerprint, fingerprint, StringComparison.Ordinal))
+        throw new InvalidOperationException("Known Fylink device presented a changed certificate.");
+    }
+
     /// <summary>Call only after the local user confirms the matching SAS.</summary>
     public void SaveApprovedPeer(PeerPinRecord peer) {
       Validate(peer);

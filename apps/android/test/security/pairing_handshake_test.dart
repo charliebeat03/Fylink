@@ -130,6 +130,9 @@ void main() {
       'body': {
         'certificateDer': base64Encode(client.certificateDer),
         'fingerprint': client.fingerprint,
+        'deviceId': client.fingerprint,
+        'displayName': 'Android de prueba',
+        'platform': 'android',
         'signature': base64Encode(
           client.signPairingChallenge(nonce, serverFingerprint),
         ),
@@ -142,6 +145,9 @@ void main() {
       serverCertificateDer: server.certificateDer,
     );
     expect(peer['fingerprint'], client.fingerprint);
+    expect(peer['deviceId'], client.fingerprint);
+    expect(peer['displayName'], 'Android de prueba');
+    expect(peer['platform'], 'android');
     expect(peer['certificateDer'], client.certificateDer);
 
     final badBody = Map<String, dynamic>.from(message['body'] as Map)

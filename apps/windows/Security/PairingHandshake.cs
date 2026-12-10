@@ -33,6 +33,30 @@ namespace Fylink.Windows.Security {
       };
     }
 
+    public static IDictionary<string, object> CreatePairBegin(
+      DeviceIdentity identity, byte[] nonce, byte[] serverCertificateDer,
+      string displayName, string platform) {
+      if (identity == null) throw new ArgumentNullException(nameof(identity));
+      if (nonce == null || nonce.Length != 32 || serverCertificateDer == null || serverCertificateDer.Length == 0)
+        throw new ArgumentException("Invalid pairing challenge.");
+      if (String.IsNullOrWhiteSpace(displayName) || displayName.Length > 64 ||
+          (platform != "android" && platform != "windows"))
+        throw new ArgumentException("Invalid local identity metadata.");
+      byte[] fingerprint = GetFingerprint(serverCertificateDer);
+      byte[] signature = identity.SignPairingChallenge(nonce, fingerprint);
+      string ownFingerprint = identity.GetSha256Fingerprint();
+      return new Dictionary<string, object> {
+        { "v", 1 }, { "type", "pair_begin" },
+        { "id", Guid.NewGuid().ToString("D").ToLowerInvariant() },
+        { "body", new Dictionary<string, object> {
+          { "certificateDer", Convert.ToBase64String(identity.Certificate.RawData) },
+          { "fingerprint", ownFingerprint }, { "deviceId", ownFingerprint },
+          { "displayName", displayName.Trim() }, { "platform", platform },
+          { "signature", Convert.ToBase64String(signature) }
+        }}
+      };
+    }
+
     public static byte[] CreateChallenge(byte[] nonce, byte[] serverFingerprint) {
       if (nonce == null || nonce.Length != 32) throw new ArgumentException("Nonce must contain 32 bytes.", nameof(nonce));
       if (serverFingerprint == null || serverFingerprint.Length != 32) throw new ArgumentException("Fingerprint must contain 32 bytes.", nameof(serverFingerprint));
@@ -84,6 +108,9 @@ namespace Fylink.Windows.Security {
       var body = (IDictionary<string, object>)message["body"];
       if (!body.ContainsKey("certificateDer") || !(body["certificateDer"] is string) ||
           !body.ContainsKey("fingerprint") || !(body["fingerprint"] is string) ||
+          !body.ContainsKey("deviceId") || !(body["deviceId"] is string) ||
+          !body.ContainsKey("displayName") || !(body["displayName"] is string) ||
+          !body.ContainsKey("platform") || !(body["platform"] is string) ||
           !body.ContainsKey("signature") || !(body["signature"] is string))
         throw new InvalidOperationException("Incomplete Fylink pair_begin.");
 
@@ -100,12 +127,18 @@ namespace Fylink.Windows.Security {
 
       byte[] fingerprint = GetFingerprint(certificateDer);
       string fingerprintText = "sha256:" + BitConverter.ToString(fingerprint).Replace("-", "").ToLowerInvariant();
-      if (!String.Equals((string)body["fingerprint"], fingerprintText, StringComparison.Ordinal))
+      if (!String.Equals((string)body["fingerprint"], fingerprintText, StringComparison.Ordinal) ||
+          !String.Equals((string)body["deviceId"], fingerprintText, StringComparison.Ordinal))
         throw new InvalidOperationException("Client certificate fingerprint mismatch.");
+      string displayName = (string)body["displayName"];
+      string platform = (string)body["platform"];
+      if (String.IsNullOrWhiteSpace(displayName) || displayName.Length > 64 ||
+          (platform != "android" && platform != "windows"))
+        throw new InvalidOperationException("Invalid client identity metadata.");
       if (!VerifyClientProof(certificateDer, nonce, GetFingerprint(serverCertificateDer), signature))
         throw new InvalidOperationException("Client proof of possession is invalid.");
 
-      return new PairBeginPeer(certificateDer, fingerprintText);
+      return new PairBeginPeer(certificateDer, fingerprintText, displayName, platform);
     }
 
     public static ServerHelloData ValidateServerHello(
@@ -152,9 +185,13 @@ namespace Fylink.Windows.Security {
 
   public sealed class PairBeginPeer {
     public byte[] CertificateDer { get; private set; }
+    public string DeviceId { get; private set; }
     public string Fingerprint { get; private set; }
-    public PairBeginPeer(byte[] certificate, string fingerprint) {
-      CertificateDer = certificate; Fingerprint = fingerprint;
+    public string DisplayName { get; private set; }
+    public string Platform { get; private set; }
+    public PairBeginPeer(byte[] certificate, string fingerprint, string displayName, string platform) {
+      CertificateDer = certificate; Fingerprint = fingerprint; DeviceId = fingerprint;
+      DisplayName = displayName; Platform = platform;
     }
   }
 

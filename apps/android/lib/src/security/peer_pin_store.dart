@@ -80,6 +80,21 @@ class PeerPinStore {
     return pins.any((pin) => pin.fingerprint == fingerprint);
   }
 
+  Future<PeerPin?> findByDeviceId(String deviceId) async {
+    final pins = await list();
+    for (final pin in pins) {
+      if (pin.deviceId == deviceId) return pin;
+    }
+    return null;
+  }
+
+  Future<void> ensureFingerprintUnchanged({required String deviceId, required String fingerprint}) async {
+    final previous = await findByDeviceId(deviceId);
+    if (previous != null && previous.fingerprint != fingerprint) {
+      throw StateError('Known Fylink device presented a changed certificate.');
+    }
+  }
+
   Future<void> saveApprovedPeer(PeerPin peer) async {
     if (!PeerPin._fingerprintPattern.hasMatch(peer.fingerprint)) {
       throw ArgumentError.value(peer.fingerprint, 'fingerprint');
