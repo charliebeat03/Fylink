@@ -229,7 +229,7 @@ class PairingHandshake {
       final spkiHex = publicKeyInfo.bytes!;
       if (spkiHex.length.isOdd || !RegExp(r'^[0-9A-Fa-f]+
       final publicKey = CryptoUtils.rsaPublicKeyFromDERBytes(spkiDer);
-      if (publicKey.modulus.bitLength != publicKeyInfo.length ||
+      if (publicKey.modulus!.bitLength != publicKeyInfo.length ||
           publicKey.exponent != BigInt.from(publicKeyInfo.exponent!)) {
         return false;
       }

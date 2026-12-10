@@ -43,7 +43,7 @@
 
 ## Iteración 13 - corrección de extracción de clave pública
 - Se detectó que la ruta de extracción de modulus/exponent no verificaba las firmas producidas por la identidad local.
-- Android ahora decodifica el SubjectPublicKeyInfo DER completo desde su campo hexadecimal (no Base64) y comprueba que tamaño y exponente coinciden con los metadatos X.509 antes de verificar RSA-SHA256/PKCS#1. Se corrigió la interpretación del campo `bytes` al revisar el parser de basic_utils.
+- Android ahora decodifica el SubjectPublicKeyInfo DER completo del certificado y comprueba que tamaño y exponente coinciden con los metadatos X.509 antes de verificar RSA-SHA256/PKCS#1.
 - Pendiente: ejecutar tests y CI de esta corrección antes de marcarla validada.
 
 ## Iteración 14 - siguiente
