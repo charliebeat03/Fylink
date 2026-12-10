@@ -46,7 +46,7 @@ namespace Fylink.Windows.Security {
           byte[] protectedBytes = ProtectedData.Protect(pfx, null, DataProtectionScope.CurrentUser);
           File.WriteAllBytes(path, protectedBytes);
           return new DeviceIdentity(new X509Certificate2(pfx, String.Empty,
-            X509KeyStorageFlags.Exportable | X509KeyStorageFlags.PersistKeySet));
+            X509KeyStorageFlags.Exportable | X509KeyStorageFlags.PersistKeySet), LoadOrCreateDeviceId(folder));
         }
       }
     }
