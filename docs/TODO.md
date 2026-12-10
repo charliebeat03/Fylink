@@ -8,15 +8,16 @@
 - [x] Constructores y validadores hello v1 con nonce CSPRNG y binding TLS.
 - [x] Validación pair_begin, certificado X.509, vigencia, RSA >=2048, fingerprint y firma en ambas plataformas.
 - [x] Máquina de aprobación mutua y gate de sesión como componentes aislados.
-- [ ] Corregir y dejar verde la prueba de verificación RSA Android detectada por CI, incluida la extracción hexadecimal y el análisis estático.
+- [x] Corregir verificación RSA Android: SubjectPublicKeyInfo hexadecimal, modulus/exponente y firma RSA-SHA256/PKCS#1.
 - [ ] Integrar handshake y pinning con sockets TLS reales.
 - [ ] Aprobar icono y completar pantallas Figma.
 
 ## P1: conectividad
 - [x] Primitivas TCP/TLS y discovery LAN UDP broadcast.
 - [x] Reader/writer Dart tolerante a fragmentación y concatenación TCP.
-- [ ] Integrar hello/pair_begin/pair_confirm/pair_result sobre sockets TLS.
-- [ ] Conectar pinning al callback TLS y bloquear certificados cambiados.
+- [ ] Implementar `hello/pair_begin/pair_confirm/pair_result` sobre sockets TLS en Dart y C#.
+- [ ] Aplicar pinning a peers conocidos y bloquear certificados cambiados.
+- [ ] Añadir pruebas loopback host/joiner, rechazo, timeout y errores de almacenamiento.
 - [ ] Integrar discovery y listeners en ambas interfaces.
 - [ ] Añadir conexión manual IP:puerto y QR.
 - [ ] Añadir permisos de red Android y validar compatibilidad Android 8+.
