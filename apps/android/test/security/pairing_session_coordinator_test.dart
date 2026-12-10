@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fylink/src/security/device_identity.dart';
-import 'package:fylink/src/security/pairing_approval.dart';
 import 'package:fylink/src/security/pairing_session_coordinator.dart';
 import 'package:fylink/src/security/peer_pin_store.dart';
 
