@@ -2,11 +2,28 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:basic_utils/basic_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fylink/src/security/device_identity.dart';
 import 'package:fylink/src/security/pairing_handshake.dart';
 
 void main() {
+
+  test('certificate SubjectPublicKeyInfo matches the identity private key', () {
+    final client = DeviceIdentity.generate();
+    final parsed = X509Utils.x509CertificateFromPem(client.certificatePem);
+    final info = parsed.tbsCertificate!.subjectPublicKeyInfo;
+    final hex = info.bytes!;
+    final der = Uint8List.fromList(List<int>.generate(
+      hex.length ~/ 2,
+      (index) => int.parse(hex.substring(index * 2, index * 2 + 2), radix: 16),
+    ));
+    final publicKey = CryptoUtils.rsaPublicKeyFromDERBytes(der);
+    final privateModulus = CryptoUtils.getModulusFromRSAPrivateKeyPem(client.privateKeyPem);
+    expect(publicKey.modulus, privateModulus);
+    expect(publicKey.exponent, BigInt.from(info.exponent!));
+  });
+
   test('challenge bytes follow the v1 domain-separated layout', () {
     final nonce = Uint8List(32)..fillRange(0, 32, 0x11);
     final fingerprint = Uint8List(32)..fillRange(0, 32, 0x22);
