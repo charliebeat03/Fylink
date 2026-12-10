@@ -44,10 +44,16 @@
 ## Iteración 13 - corrección de extracción de clave pública
 - Se detectó que la ruta de extracción de modulus/exponent no verificaba las firmas producidas por la identidad local.
 - Android decodifica el SubjectPublicKeyInfo DER completo desde el campo hexadecimal publicado por basic_utils y comprueba tamaño y exponente antes de verificar RSA-SHA256/PKCS#1. La primera corrección asumió Base64 por error; el parser fuente confirmó que el campo está codificado en hexadecimal y se ajustó.
-- Pendiente: ejecutar tests y CI de esta corrección antes de marcarla validada.
+- CI 48574673130: analyze, 21 tests, build debug APK y artifact Android correctos; build WPF y artifact Windows correctos. Ambos jobs success.
 
-## Iteración 14 - siguiente
-- Implementar coordinador de pairing sobre sockets TLS y conectar aprobación, persistencia de pins y gate.
+## Iteración 14 - contrato de pairing de sesión
+- Se documentó el orden host/joiner, prueba de posesión mutua, cálculo/confirmación SAS, persistencia de pins y gate de sesión en `PAIRING_SESSION_PROTOCOL.md`.
+- Se definieron estados de error, comportamiento ante certificados cambiados, mensajes duplicados/fuera de orden y criterios de integración loopback.
+- La especificación no representa implementación ejecutable: el coordinador de sockets sigue pendiente.
 
 ## Iteración 15 - siguiente
+- Implementar coordinador de pairing sobre sockets TLS en Dart y C#, con aprobación, persistencia, resultados y gate.
+- Añadir pruebas loopback para ambos roles y errores.
+
+## Iteración 16 - siguiente
 - Integrar discovery y listener con las interfaces Android/Windows, con conexión manual como fallback.
