@@ -212,7 +212,7 @@ class PairingHandshake {
       final tbs = parsed.tbsCertificate;
       if (tbs == null) return false;
       final publicKeyInfo = tbs.subjectPublicKeyInfo;
-      if (publicKeyInfo.algorithmReadableName != 'RSA' ||
+      if (!{'RSA', 'rsaEncryption'}.contains(publicKeyInfo.algorithmReadableName) ||
           (publicKeyInfo.length ?? 0) < 2048 ||
           (publicKeyInfo.exponent ?? 0) < 3) {
         return false;

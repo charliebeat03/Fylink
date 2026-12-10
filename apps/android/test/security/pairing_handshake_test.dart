@@ -70,7 +70,7 @@ void main() {
       (index) => int.parse(spkiHex.substring(index * 2, index * 2 + 2), radix: 16),
     ));
     final parsedPublicKey = CryptoUtils.rsaPublicKeyFromDERBytes(spkiDer);
-    expect(info.algorithmReadableName, 'RSA');
+    expect({'RSA', 'rsaEncryption'}, contains(info.algorithmReadableName));
     expect(info.length, 2048);
     expect(
       CryptoUtils.rsaVerify(
