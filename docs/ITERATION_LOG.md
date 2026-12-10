@@ -88,3 +88,11 @@
 - Se corrigió el flujo de rechazo del host Windows: una denegación local ya no provoca una segunda confirmación remota sobre una aprobación ya rechazada.
 - Windows ahora aplica timeout al callback de consentimiento además del timeout de lectura de mensajes; la sesión falla cerrando el stream si la UI no responde.
 - CI anterior 48584120661 terminó success en Android y Windows. La nueva prueba se validará en la siguiente ejecución, no se da por pasada antes del resultado.
+
+
+## Iteración 20 - red local Android y pairing desde la interfaz
+- Se incorporó `FylinkNetworkController`: inicia listener TLS y discovery UDP, anuncia cada dos segundos, mantiene la lista de dispositivos cercanos con expiración, acepta conexiones entrantes y permite conectar a dispositivos detectados.
+- La confianza se delega al coordinador de pairing; los anuncios UDP nunca autorizan una conexión. TLS acepta provisionalmente el certificado autofirmado y el coordinador verifica la coincidencia con hello y la prueba RSA antes de solicitar aprobación.
+- La pantalla Android inicia/detiene la búsqueda, muestra equipos detectados y dirección, conecta al seleccionado y presenta el SAS de seis dígitos con opciones explícitas de aceptar/rechazar. La sesión segura se mantiene, pero todavía no transfiere archivos.
+- El workflow añade permisos INTERNET, estado de red, Wi-Fi y multicast al manifiesto Android generado durante CI, y desactiva tráfico HTTP sin cifrar.
+- La integración Windows en su interfaz, el fallback IP/QR y las pruebas en hardware permanecen pendientes.

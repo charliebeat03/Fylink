@@ -19,12 +19,15 @@
 - [x] Reader/writer Dart tolerante a fragmentación y concatenación TCP.
 - [x] Implementar coordinadores host/joiner `hello/pair_begin/pair_confirm/pair_result` sobre TLS en Dart y C#.
 - [x] Aplicar pinning por deviceId y bloquear certificados cambiados.
-- [ ] Conectar coordinadores a listeners/discovery y diálogos reales de aprobación.
+- [x] Conectar coordinadores a listener/discovery Android y diálogos reales de aprobación.
+- [ ] Conectar listener/discovery y diálogos de aprobación a la interfaz Windows.
 - [x] Añadir prueba loopback TLS host/joiner con aprobación bilateral y gates.
 - [ ] Añadir pruebas loopback de rechazo, timeout, certificado alterado y errores de almacenamiento.
-- [ ] Integrar discovery y listeners en ambas interfaces.
+- [x] Integrar discovery y listener en la interfaz Android.
+- [ ] Integrar discovery y listener en la interfaz Windows.
 - [ ] Añadir conexión manual IP:puerto y QR.
-- [ ] Añadir permisos de red Android y validar compatibilidad Android 8+.
+- [x] Añadir permisos Android de red local al manifiesto generado por CI.
+- [ ] Validar compatibilidad de red en Android 8+ y multicast lock en equipos reales.
 
 ## P2: MVP
 - [ ] Selector de archivos y recepción con diálogo/SAF.

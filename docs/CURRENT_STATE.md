@@ -13,6 +13,7 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - Android: UUID persistente de instalación independiente del fingerprint, con migración automática.
 - Android: extracción de SubjectPublicKeyInfo DER desde hexadecimal según la API real de basic_utils, con comprobación de modulus y exponente.
 - Android: PairingApproval exige confirmación local y remota antes de guardar el pin; PairingSessionGate bloquea datos de aplicación y frames binarios antes de paired.
+- Android: `FylinkNetworkController` integra listener TLS, anuncios UDP periódicos, lista de dispositivos con expiración, conexión saliente, pairing entrante/saliente y eventos de sesión.
 - Windows WPF .NET Framework 4.8: codecs, identidad RSA protegida por DPAPI, SAS, TLS 1.2, discovery UDP y almacenamiento de peers.
 - Windows: validación de hello y pair_begin, binding TLS/hello, fingerprint y firma RSA-SHA256.
 - Windows: UUID persistente de instalación protegido con DPAPI.
@@ -25,8 +26,11 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - Los coordinadores están implementados en Dart/C# y la prueba loopback Android ejecuta el intercambio TLS host/joiner con confirmación SAS y apertura de ambos gates.
 - La especificación de integración y sus criterios de aceptación están en `PAIRING_SESSION_PROTOCOL.md`.
 - La política de pins se aplica desde los coordinadores y los sockets se cierran ante errores de handshake.
-- Falta integrar discovery/listeners y coordinadores con la lista de dispositivos en ambas interfaces, además de IP/QR manual.
+- Android: la pantalla ya inicia/detiene la búsqueda, muestra equipos detectados y abre el diálogo SAS antes de emparejar.
+- Windows: la interfaz WPF todavía no está conectada a discovery/listener ni a diálogos de aprobación.
+- Falta conexión manual IP:puerto y QR en ambas interfaces.
 - La prueba loopback automatizada Android↔Android valida el protocolo y TLS en CI; falta la prueba cruzada real Android↔Windows en equipos físicos y automatizarla desde un runner Windows.
+- El workflow configura permisos Android de red local en el manifiesto generado para CI; la misma configuración debe conservarse al generar el proyecto Android localmente.
 - Falta selector de archivos y transferencia real con progreso y SHA-256.
 - No se han realizado pruebas cruzadas en dispositivos físicos.
 - No entregar builds ni declarar la app lista para probar hasta completar el flujo Android↔Windows.
