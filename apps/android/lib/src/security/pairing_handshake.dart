@@ -226,7 +226,98 @@ class PairingHandshake {
       // SubjectPublicKeyInfo. Parse that structure directly instead of
       // reconstructing a key from separately decoded modulus/exponent fields.
       // This keeps the verified key byte-for-byte tied to the certificate.
-      final spkiDer = Uint8List.fromList(base64Decode(publicKeyInfo.bytes!));
+      final spkiHex = publicKeyInfo.bytes!;
+      if (spkiHex.length.isOdd || !RegExp(r'^[0-9A-Fa-f]+
+      final publicKey = CryptoUtils.rsaPublicKeyFromDERBytes(spkiDer);
+      if (publicKey.modulus.bitLength != publicKeyInfo.length ||
+          publicKey.exponent != BigInt.from(publicKeyInfo.exponent!)) {
+        return false;
+      }
+      final serverFingerprint = sha256.convert(serverCertificateDer).bytes;
+      return CryptoUtils.rsaVerify(
+        publicKey,
+        challengeBytes(nonce: nonce, serverFingerprint: serverFingerprint),
+        Uint8List.fromList(signature),
+        algorithm: 'SHA-256/RSA',
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<Map<String, Object?>> createPairBegin({
+    required String messageId,
+    required List<int> nonce,
+    required List<int> serverCertificateDer,
+  }) async {
+    if (!_isUuid(messageId)) throw ArgumentError.value(messageId, 'messageId');
+    if (nonce.length != 32 || serverCertificateDer.isEmpty) {
+      throw ArgumentError('Invalid server challenge.');
+    }
+    final serverFingerprint = sha256.convert(serverCertificateDer).bytes;
+    final signature = identity.signPairingChallenge(
+      Uint8List.fromList(nonce),
+      Uint8List.fromList(serverFingerprint),
+    );
+    return {
+      'v': protocolVersion,
+      'type': 'pair_begin',
+      'id': messageId,
+      'body': {
+        'certificateDer': base64Encode(identity.certificateDer),
+        'fingerprint': identity.fingerprint,
+        'signature': base64Encode(signature),
+      },
+    };
+  }
+
+  Future<bool> isKnownPeer(String fingerprint) =>
+      pinStore.containsFingerprint(fingerprint);
+
+  String calculateSas({
+    required List<int> remoteCertificateDer,
+    required List<int> nonce,
+  }) {
+    return PairingSas.calculate(
+      localCertificateFingerprint: sha256.convert(identity.certificateDer).bytes,
+      remoteCertificateFingerprint: sha256.convert(remoteCertificateDer).bytes,
+      nonce: nonce,
+    );
+  }
+
+  static Uint8List _decodeBase64(String value, int? exactLength, String field) {
+    try {
+      final bytes = Uint8List.fromList(base64Decode(value));
+      if (bytes.isEmpty || (exactLength != null && bytes.length != exactLength)) {
+        throw const FormatException();
+      }
+      return bytes;
+    } on FormatException {
+      throw FormatException('Invalid Fylink hello $field.');
+    }
+  }
+
+  static String _randomUuid(Random random) {
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+        '${hex.substring(12, 16)}-${hex.substring(16, 20)}-'
+        '${hex.substring(20)}';
+  }
+
+  static bool _isUuid(String value) => RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  ).hasMatch(value);
+}
+).hasMatch(spkiHex)) {
+        return false;
+      }
+      final spkiDer = Uint8List.fromList(List<int>.generate(
+        spkiHex.length ~/ 2,
+        (index) => int.parse(spkiHex.substring(index * 2, index * 2 + 2), radix: 16),
+      ));
       final publicKey = CryptoUtils.rsaPublicKeyFromDERBytes(spkiDer);
       if (publicKey.modulus.bitLength != publicKeyInfo.length ||
           publicKey.exponent != BigInt.from(publicKeyInfo.exponent!)) {

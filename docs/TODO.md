@@ -8,7 +8,7 @@
 - [x] Constructores y validadores hello v1 con nonce CSPRNG y binding TLS.
 - [x] Validación pair_begin, certificado X.509, vigencia, RSA >=2048, fingerprint y firma en ambas plataformas.
 - [x] Máquina de aprobación mutua y gate de sesión como componentes aislados.
-- [ ] Corregir y dejar verde la prueba de verificación RSA Android detectada por CI.
+- [ ] Corregir y dejar verde la prueba de verificación RSA Android detectada por CI (revisar extracción DER hexadecimal).
 - [ ] Integrar handshake y pinning con sockets TLS reales.
 - [ ] Aprobar icono y completar pantallas Figma.
 
