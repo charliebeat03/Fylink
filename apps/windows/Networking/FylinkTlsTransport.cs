@@ -73,7 +73,6 @@ namespace Fylink.Windows.Networking {
       if (disposed) return;
       disposed = true;
       listener.Stop();
-      identity.Dispose();
     }
   }
 }

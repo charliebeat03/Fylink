@@ -5,6 +5,7 @@ using Fylink.Windows.Security;
 namespace Fylink.Windows {
   public partial class App : Application {
     private DeviceIdentity _identity;
+    public DeviceIdentity Identity { get { return _identity; } }
 
     protected override void OnStartup(StartupEventArgs e) {
       try {

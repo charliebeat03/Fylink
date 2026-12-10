@@ -96,3 +96,11 @@
 - La pantalla Android inicia/detiene la búsqueda, muestra equipos detectados y dirección, conecta al seleccionado y presenta el SAS de seis dígitos con opciones explícitas de aceptar/rechazar. La sesión segura se mantiene, pero todavía no transfiere archivos.
 - El workflow añade permisos INTERNET, estado de red, Wi-Fi y multicast al manifiesto Android generado durante CI, y desactiva tráfico HTTP sin cifrar.
 - La integración Windows en su interfaz, el fallback IP/QR y las pruebas en hardware permanecen pendientes.
+
+
+## Iteración 21 - conectividad Windows desde WPF
+- La interfaz Windows dejó de ser un mockup: puede iniciar/detener el listener TLS y discovery UDP, anunciarse en LAN, recibir anuncios de Android/Windows y mantener una lista de equipos recientes.
+- Se añadió conexión saliente al dispositivo seleccionado y fallback manual por host/IP + puerto. Tanto conexiones entrantes como salientes ejecutan el coordinador bilateral y muestran el SAS en un diálogo de confirmación explícita.
+- Las sesiones emparejadas se mantienen abiertas y se reflejan en el estado de la interfaz; el gate todavía no transporta archivos porque el motor de transferencia no está implementado.
+- Se corrigió la propiedad de la identidad Windows: detener el transporte ya no elimina el certificado que pertenece a la aplicación.
+- Pendiente: QR, expiración/gestión visual de sesiones, transferencia binaria y pruebas cruzadas Android↔Windows en equipos reales.

@@ -27,10 +27,11 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - La especificación de integración y sus criterios de aceptación están en `PAIRING_SESSION_PROTOCOL.md`.
 - La política de pins se aplica desde los coordinadores y los sockets se cierran ante errores de handshake.
 - Android: la pantalla ya inicia/detiene la búsqueda, muestra equipos detectados y abre el diálogo SAS antes de emparejar.
-- Windows: la interfaz WPF todavía no está conectada a discovery/listener ni a diálogos de aprobación.
-- Falta conexión manual IP:puerto y QR en ambas interfaces.
+- Windows WPF: la pantalla ya inicia/detiene discovery y listener TLS, muestra dispositivos, permite conexión seleccionada o manual por IP/puerto y solicita confirmación SAS mediante diálogo.
+- Falta QR en ambas interfaces y la integración del canal de transferencia de archivos.
 - La prueba loopback automatizada Android↔Android valida el protocolo y TLS en CI; falta la prueba cruzada real Android↔Windows en equipos físicos y automatizarla desde un runner Windows.
 - El workflow configura permisos Android de red local en el manifiesto generado para CI; la misma configuración debe conservarse al generar el proyecto Android localmente.
+- Windows mantiene la identidad DPAPI bajo propiedad de `App`; el transporte ya no la dispone al detener la escucha, evitando invalidar la identidad global.
 - Falta selector de archivos y transferencia real con progreso y SHA-256.
 - No se han realizado pruebas cruzadas en dispositivos físicos.
 - No entregar builds ni declarar la app lista para probar hasta completar el flujo Android↔Windows.
