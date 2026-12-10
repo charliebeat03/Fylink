@@ -35,6 +35,7 @@
     <Compile Include="Security\PairingSas.cs" />
     <Compile Include="Security\PeerPinStore.cs" />
     <Compile Include="Security\PairingHandshake.cs" />
+    <Compile Include="Security\PairingApproval.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
