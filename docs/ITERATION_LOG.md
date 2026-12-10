@@ -57,3 +57,13 @@
 
 ## Iteración 16 - siguiente
 - Integrar discovery y listener con las interfaces Android/Windows, con conexión manual como fallback.
+
+## Iteración 15 - identidad de peer y política de cambio de clave
+- `pair_begin` ahora exige `deviceId`, `displayName` y `platform` además del certificado, fingerprint y firma; deviceId debe ser exactamente el fingerprint del certificado presentado.
+- Dart y C# validan el mismo contrato y devuelven los metadatos validados para crear el pin sin valores genéricos.
+- Los almacenes de pins permiten buscar por deviceId y rechazar un certificado distinto para un dispositivo ya conocido. La revocación explícita sigue siendo requisito para volver a emparejar una identidad cambiada.
+- Se añadieron aserciones Android para los metadatos de pair_begin. CI debe validar la compilación/análisis tras este cambio.
+
+## Iteración 16 - siguiente
+- Conectar estas primitivas a sockets TLS mediante coordinadores de sesión y pruebas loopback de host/joiner.
+- Añadir pruebas equivalentes en Windows y cerrar el gate de datos hasta resultado mutuo.

@@ -25,7 +25,7 @@ La conexión TCP/TLS puede iniciarse desde cualquiera de las dos interfaces. Par
 Todos los mensajes usan el envelope v1 existente: `v`, `type`, `id` UUID y `body`.
 
 - `hello`: `protocolMin`, `protocolMax`, `deviceId`, `displayName`, `platform`, `tcpPort`, `certificateDer`, `nonce`, `capabilities`.
-- `pair_begin`: `certificateDer`, `fingerprint`, `signature`, `displayName`, `platform`, `deviceId`.
+- `pair_begin`: `certificateDer`, `fingerprint`, `deviceId`, `displayName`, `platform`, `signature`. All identity fields are mandatory; `deviceId` must equal the certificate fingerprint.
 - `pair_confirm`: `approved` boolean y `sas` de seis dígitos. Un rechazo no incluye información sensible adicional.
 - `pair_result`: `status` enum (`paired`, `rejected`, `storage_error`).
 
