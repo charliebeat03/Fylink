@@ -62,6 +62,28 @@ void main() {
       sha256.convert(server.certificateDer).bytes,
     );
     final signature = client.signPairingChallenge(nonce, serverFingerprint);
+    final parsed = X509Utils.x509CertificateFromPem(client.certificatePem);
+    final info = parsed.tbsCertificate!.subjectPublicKeyInfo;
+    final spkiHex = info.bytes!;
+    final spkiDer = Uint8List.fromList(List<int>.generate(
+      spkiHex.length ~/ 2,
+      (index) => int.parse(spkiHex.substring(index * 2, index * 2 + 2), radix: 16),
+    ));
+    final parsedPublicKey = CryptoUtils.rsaPublicKeyFromDERBytes(spkiDer);
+    expect(info.algorithmReadableName, 'RSA');
+    expect(info.length, 2048);
+    expect(
+      CryptoUtils.rsaVerify(
+        parsedPublicKey,
+        PairingHandshake.challengeBytes(
+          nonce: nonce,
+          serverFingerprint: serverFingerprint,
+        ),
+        signature,
+        algorithm: 'SHA-256/RSA',
+      ),
+      isTrue,
+    );
 
     expect(
       PairingHandshake.verifyClientProof(
