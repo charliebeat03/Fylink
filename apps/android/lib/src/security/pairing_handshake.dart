@@ -227,7 +227,20 @@ class PairingHandshake {
       // reconstructing a key from separately decoded modulus/exponent fields.
       // This keeps the verified key byte-for-byte tied to the certificate.
       final spkiHex = publicKeyInfo.bytes!;
-      if (spkiHex.length.isOdd || !RegExp(r'^[0-9A-Fa-f]+
+      if (spkiHex.isEmpty || spkiHex.length.isOdd) return false;
+      for (final unit in spkiHex.codeUnits) {
+        final isDigit = unit >= 48 && unit <= 57;
+        final isUpperHex = unit >= 65 && unit <= 70;
+        final isLowerHex = unit >= 97 && unit <= 102;
+        if (!isDigit && !isUpperHex && !isLowerHex) return false;
+      }
+      final spkiDer = Uint8List.fromList(List<int>.generate(
+        spkiHex.length ~/ 2,
+        (index) => int.parse(
+          spkiHex.substring(index * 2, index * 2 + 2),
+          radix: 16,
+        ),
+      ));
       final publicKey = CryptoUtils.rsaPublicKeyFromDERBytes(spkiDer);
       if (publicKey.modulus!.bitLength != publicKeyInfo.length ||
           publicKey.exponent != BigInt.from(publicKeyInfo.exponent!)) {
