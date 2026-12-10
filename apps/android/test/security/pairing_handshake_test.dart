@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fylink/src/security/device_identity.dart';
 import 'package:fylink/src/security/pairing_handshake.dart';
 
 void main() {
@@ -34,13 +37,84 @@ void main() {
     );
   });
 
-  test('rejects malformed challenge inputs and message ids', () async {
+  test('verifies RSA client proof and rejects altered challenge or signature', () {
+    final client = DeviceIdentity.generate();
+    final server = DeviceIdentity.generate();
+    final nonce = Uint8List.fromList(List<int>.generate(32, (i) => i + 1));
+    final serverFingerprint = Uint8List.fromList(
+      sha256.convert(server.certificateDer).bytes,
+    );
+    final signature = client.signPairingChallenge(nonce, serverFingerprint);
+
     expect(
-      () => PairingHandshake.challengeBytes(
-        nonce: [1],
-        serverFingerprint: List<int>.filled(32, 2),
+      PairingHandshake.verifyClientProof(
+        clientCertificateDer: client.certificateDer,
+        nonce: nonce,
+        serverCertificateDer: server.certificateDer,
+        signature: signature,
       ),
-      throwsArgumentError,
+      isTrue,
+    );
+    final alteredSignature = Uint8List.fromList(signature)..[0] ^= 0x01;
+    final alteredNonce = Uint8List.fromList(nonce)..[0] ^= 0x01;
+    expect(
+      PairingHandshake.verifyClientProof(
+        clientCertificateDer: client.certificateDer,
+        nonce: alteredNonce,
+        serverCertificateDer: server.certificateDer,
+        signature: signature,
+      ),
+      isFalse,
+    );
+    expect(
+      PairingHandshake.verifyClientProof(
+        clientCertificateDer: client.certificateDer,
+        nonce: nonce,
+        serverCertificateDer: server.certificateDer,
+        signature: alteredSignature,
+      ),
+      isFalse,
+    );
+  });
+
+  test('validates a complete pair_begin envelope and rejects fingerprint tampering', () {
+    final client = DeviceIdentity.generate();
+    final server = DeviceIdentity.generate();
+    final nonce = Uint8List.fromList(List<int>.generate(32, (i) => 255 - i));
+    final serverFingerprint = Uint8List.fromList(
+      sha256.convert(server.certificateDer).bytes,
+    );
+    final message = <String, dynamic>{
+      'v': 1,
+      'type': 'pair_begin',
+      'id': '12345678-1234-4234-8234-123456789abc',
+      'body': {
+        'certificateDer': base64Encode(client.certificateDer),
+        'fingerprint': client.fingerprint,
+        'signature': base64Encode(
+          client.signPairingChallenge(nonce, serverFingerprint),
+        ),
+      },
+    };
+
+    final peer = PairingHandshake.validatePairBegin(
+      message: message,
+      nonce: nonce,
+      serverCertificateDer: server.certificateDer,
+    );
+    expect(peer['fingerprint'], client.fingerprint);
+    expect(peer['certificateDer'], client.certificateDer);
+
+    final badBody = Map<String, dynamic>.from(message['body'] as Map)
+      ..['fingerprint'] = 'sha256:${List.filled(64, '0').join()}';
+    final badMessage = Map<String, dynamic>.from(message)..['body'] = badBody;
+    expect(
+      () => PairingHandshake.validatePairBegin(
+        message: badMessage,
+        nonce: nonce,
+        serverCertificateDer: server.certificateDer,
+      ),
+      throwsFormatException,
     );
   });
 }

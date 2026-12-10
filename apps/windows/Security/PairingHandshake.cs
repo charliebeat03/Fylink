@@ -21,21 +21,15 @@ namespace Fylink.Windows.Security {
       byte[] certificateDer = identity.Certificate.RawData;
       string fingerprint = identity.GetSha256Fingerprint();
       var body = new Dictionary<string, object> {
-        { "protocolMin", 1 },
-        { "protocolMax", 1 },
-        { "deviceId", fingerprint },
-        { "displayName", displayName.Trim() },
-        { "platform", "windows" },
-        { "tcpPort", tcpPort },
-        { "certificateDer", Convert.ToBase64String(certificateDer) },
+        { "protocolMin", 1 }, { "protocolMax", 1 }, { "deviceId", fingerprint },
+        { "displayName", displayName.Trim() }, { "platform", "windows" },
+        { "tcpPort", tcpPort }, { "certificateDer", Convert.ToBase64String(certificateDer) },
         { "nonce", Convert.ToBase64String(nonce) },
         { "capabilities", new[] { "pairing-sas-v1", "file-transfer-v1" } }
       };
       return new Dictionary<string, object> {
-        { "v", 1 },
-        { "type", "hello" },
-        { "id", Guid.NewGuid().ToString("D").ToLowerInvariant() },
-        { "body", body }
+        { "v", 1 }, { "type", "hello" },
+        { "id", Guid.NewGuid().ToString("D").ToLowerInvariant() }, { "body", body }
       };
     }
 
@@ -61,7 +55,8 @@ namespace Fylink.Windows.Security {
     public static bool VerifyClientProof(
       byte[] clientCertificateDer, byte[] nonce, byte[] serverFingerprint, byte[] signature) {
       if (clientCertificateDer == null || clientCertificateDer.Length == 0 ||
-          signature == null || signature.Length == 0) return false;
+          clientCertificateDer.Length > 64 * 1024 || signature == null ||
+          signature.Length == 0 || signature.Length > 1024) return false;
       try {
         using (var certificate = new X509Certificate2(clientCertificateDer)) {
           if (DateTime.UtcNow < certificate.NotBefore.ToUniversalTime() ||
@@ -76,10 +71,103 @@ namespace Fylink.Windows.Security {
       catch (ArgumentException) { return false; }
     }
 
+    public static PairBeginPeer ValidatePairBegin(
+      IDictionary<string, object> message, byte[] nonce, byte[] serverCertificateDer) {
+      if (message == null || !message.ContainsKey("v") || Convert.ToInt32(message["v"]) != 1 ||
+          !message.ContainsKey("type") || !Object.Equals(message["type"], "pair_begin") ||
+          !message.ContainsKey("id") || !(message["id"] is string) ||
+          !Guid.TryParseExact((string)message["id"], "D", out _) ||
+          !message.ContainsKey("body") || !(message["body"] is IDictionary<string, object>) ||
+          nonce == null || nonce.Length != 32 || serverCertificateDer == null || serverCertificateDer.Length == 0)
+        throw new InvalidOperationException("Invalid Fylink pair_begin envelope.");
+
+      var body = (IDictionary<string, object>)message["body"];
+      if (!body.ContainsKey("certificateDer") || !(body["certificateDer"] is string) ||
+          !body.ContainsKey("fingerprint") || !(body["fingerprint"] is string) ||
+          !body.ContainsKey("signature") || !(body["signature"] is string))
+        throw new InvalidOperationException("Incomplete Fylink pair_begin.");
+
+      byte[] certificateDer, signature;
+      try {
+        certificateDer = Convert.FromBase64String((string)body["certificateDer"]);
+        signature = Convert.FromBase64String((string)body["signature"]);
+      } catch (FormatException) {
+        throw new InvalidOperationException("Invalid base64 in Fylink pair_begin.");
+      }
+      if (certificateDer.Length == 0 || certificateDer.Length > 64 * 1024 ||
+          signature.Length == 0 || signature.Length > 1024)
+        throw new InvalidOperationException("Fylink pair_begin payload exceeds limits.");
+
+      byte[] fingerprint = GetFingerprint(certificateDer);
+      string fingerprintText = "sha256:" + BitConverter.ToString(fingerprint).Replace("-", "").ToLowerInvariant();
+      if (!String.Equals((string)body["fingerprint"], fingerprintText, StringComparison.Ordinal))
+        throw new InvalidOperationException("Client certificate fingerprint mismatch.");
+      if (!VerifyClientProof(certificateDer, nonce, GetFingerprint(serverCertificateDer), signature))
+        throw new InvalidOperationException("Client proof of possession is invalid.");
+
+      return new PairBeginPeer(certificateDer, fingerprintText);
+    }
+
+    public static ServerHelloData ValidateServerHello(
+      IDictionary<string, object> message, byte[] tlsCertificateDer) {
+      if (message == null || !message.ContainsKey("v") || Convert.ToInt32(message["v"]) != 1 ||
+          !message.ContainsKey("type") || !Object.Equals(message["type"], "hello") ||
+          !message.ContainsKey("body") || !(message["body"] is IDictionary<string, object>))
+        throw new InvalidOperationException("Invalid Fylink server hello.");
+      var body = (IDictionary<string, object>)message["body"];
+      try {
+        int min = Convert.ToInt32(body["protocolMin"]);
+        int max = Convert.ToInt32(body["protocolMax"]);
+        int port = Convert.ToInt32(body["tcpPort"]);
+        byte[] nonce = Convert.FromBase64String((string)body["nonce"]);
+        byte[] certificate = Convert.FromBase64String((string)body["certificateDer"]);
+        string deviceId = (string)body["deviceId"];
+        string displayName = (string)body["displayName"];
+        string platform = (string)body["platform"];
+        if (min > 1 || max < 1 || port < 1 || port > 65535 || nonce.Length != 32 ||
+            certificate.Length == 0 || certificate.Length > 64 * 1024 ||
+            String.IsNullOrWhiteSpace(displayName) || displayName.Length > 64 ||
+            (platform != "android" && platform != "windows") ||
+            !TlsCertificateMatchesHello(tlsCertificateDer, certificate))
+          throw new InvalidOperationException("Invalid or mismatched Fylink server hello.");
+        string fingerprint = "sha256:" + BitConverter.ToString(GetFingerprint(certificate)).Replace("-", "").ToLowerInvariant();
+        if (!String.Equals(deviceId, fingerprint, StringComparison.Ordinal))
+          throw new InvalidOperationException("Server identity fingerprint mismatch.");
+        return new ServerHelloData(nonce, certificate, fingerprint, displayName, platform, port);
+      } catch (KeyNotFoundException) {
+        throw new InvalidOperationException("Incomplete Fylink server hello.");
+      } catch (FormatException) {
+        throw new InvalidOperationException("Invalid base64 in Fylink server hello.");
+      } catch (InvalidCastException) {
+        throw new InvalidOperationException("Invalid field type in Fylink server hello.");
+      }
+    }
+
     public static byte[] GetFingerprint(byte[] certificateDer) {
       if (certificateDer == null || certificateDer.Length == 0)
         throw new ArgumentException("Certificate is required.", nameof(certificateDer));
       using (var sha = SHA256.Create()) return sha.ComputeHash(certificateDer);
+    }
+  }
+
+  public sealed class PairBeginPeer {
+    public byte[] CertificateDer { get; private set; }
+    public string Fingerprint { get; private set; }
+    public PairBeginPeer(byte[] certificate, string fingerprint) {
+      CertificateDer = certificate; Fingerprint = fingerprint;
+    }
+  }
+
+  public sealed class ServerHelloData {
+    public byte[] Nonce { get; private set; }
+    public byte[] CertificateDer { get; private set; }
+    public string Fingerprint { get; private set; }
+    public string DisplayName { get; private set; }
+    public string Platform { get; private set; }
+    public int TcpPort { get; private set; }
+    public ServerHelloData(byte[] nonce, byte[] certificate, string fingerprint, string name, string platform, int port) {
+      Nonce = nonce; CertificateDer = certificate; Fingerprint = fingerprint;
+      DisplayName = name; Platform = platform; TcpPort = port;
     }
   }
 }

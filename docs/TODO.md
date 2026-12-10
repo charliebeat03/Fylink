@@ -11,23 +11,24 @@
 - [x] Implementar identidad RSA, fingerprint y firma de desafío en ambas plataformas.
 - [x] Implementar cálculo SAS equivalente.
 - [x] Implementar almacenamiento local de pins en Android y Windows.
-- [x] Implementar constructores hello v1 con nonce CSPRNG y validación del hello Android.
-- [x] Incluir PeerPinStore y PairingHandshake en el proyecto WPF.
-- [x] CI verde en workflow 48237609488 para el estado anterior a hello.
+- [x] Implementar constructores y validadores hello v1.
+- [x] Implementar validación de pair_begin y prueba RSA-SHA256 en Android y Windows.
+- [x] CI verde en workflow 48238856181 para la iteración 9.
 - [ ] Validar TLS y pairing entre plataformas.
 - [ ] Aprobar icono, revisar nombre y definir licencia.
 - [ ] Completar pantallas y estados de Figma.
 
 ## P1: conectividad
 - [x] Añadir primitivas TCP/TLS en Android y Windows.
-- [x] Añadir discovery UDP broadcast en Android y Windows.
+- [x] Añadir discovery LAN UDP broadcast en Android y Windows.
 - [x] Añadir lector/escritor de frames Dart tolerante a lecturas TCP fragmentadas y frames concatenados.
+- [x] Validar hello y certificado remoto observado en TLS.
+- [x] Validar pair_begin, certificado X.509, vigencia, huella y firma de posesión en ambas plataformas.
 - [ ] Intercambiar hello/pair_begin automáticamente por TLS.
-- [ ] Implementar verificación de firma cliente también en Android.
 - [ ] Conectar pins a la validación TLS y al resultado del pairing.
 - [ ] Integrar discovery y listeners en ambas interfaces.
 - [ ] Añadir fallback manual IP:puerto y QR.
-- [ ] Implementar pairing con confirmación SAS en ambos extremos.
+- [ ] Implementar pairing con confirmación SAS bilateral y persistencia posterior a ambas confirmaciones.
 - [ ] Integrar selector de archivos y permisos.
 
 ## P2: MVP

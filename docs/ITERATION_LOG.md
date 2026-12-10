@@ -48,8 +48,14 @@
 - No se guarda confianza antes de confirmación SAS mutua.
 
 ## Iteración 9 - hello v1
-- Android: hello de servidor con nonce de 32 bytes generado por Random.secure, certificado DER, huella, plataforma, puerto y capacidades.
-- Android: parser de hello que valida versión negociable, campos obligatorios, base64, longitud del nonce, huella y coincidencia exacta con el certificado TLS.
-- Windows: constructor equivalente usando RandomNumberGenerator.Create y Guid para el ID del mensaje.
-- Corregida la inclusión explícita de PeerPinStore y PairingHandshake en el .csproj WPF, para que formen parte de la compilación y no queden como archivos sueltos.
-- CI anterior 48237609488 había terminado correctamente en ambos jobs; ejecutar nueva validación para esta iteración.
+- Android y Windows: constructor hello con nonce CSPRNG de 32 bytes, certificado DER, huella, capacidades y metadatos.
+- Android valida versión, campos, base64, longitud del nonce, huella y coincidencia exacta con el certificado TLS.
+- Windows incorpora PeerPinStore y PairingHandshake explícitamente en el proyecto WPF.
+- Workflow 48238856181: Android analyze, tests y APK debug correctos; Windows WPF compiló correctamente.
+
+## Iteración 10 - validación criptográfica pair_begin
+- Android valida certificado DER X.509, vigencia, algoritmo RSA, tamaño mínimo de 2048 bits y exponente.
+- Android comprueba la huella SHA-256 y verifica la firma RSA-SHA256 PKCS#1 sobre el desafío vinculado al nonce y certificado servidor.
+- Windows añade validadores de hello y pair_begin, valida binding con TLS, fingerprint y firma RSA.
+- Añadidos tests Dart de firma válida, desafío alterado, firma alterada y fingerprint manipulado.
+- La validación CI de esta iteración queda pendiente.
