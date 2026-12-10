@@ -37,4 +37,8 @@
 - Persistencia de peer pin condicionada a la confirmación local y remota; rechazo bloquea la sesión.
 - PairingSessionGate permite solo mensajes de pairing antes del estado paired y bloquea frames binarios y datos de aplicación.
 - Tests Dart para aprobación unilateral, aprobación mutua, rechazo y fallo de persistencia.
-- Nueva ejecución CI pendiente para iteraciones 10 y 11.
+
+## Iteración 12 - compatibilidad X.509 y revisión CI
+- Android actualizado a tbsCertificate.subjectPublicKeyInfo y tbsCertificate.validity para eliminar avisos de API obsoleta.
+- Windows ya compiló correctamente con PairingApproval.
+- Nueva ejecución CI pendiente para verificar conjuntamente iteraciones 10, 11 y 12.

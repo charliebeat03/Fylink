@@ -209,21 +209,23 @@ class PairingHandshake {
           )}'
           '-----END CERTIFICATE-----\n';
       final parsed = X509Utils.x509CertificateFromPem(pem);
-      final publicKeyData = parsed.publicKeyData;
-      if (publicKeyData.algorithmReadableName != 'RSA' ||
-          (publicKeyData.length ?? 0) < 2048 ||
-          (publicKeyData.exponent ?? 0) < 3) {
+      final tbs = parsed.tbsCertificate;
+      if (tbs == null) return false;
+      final publicKeyInfo = tbs.subjectPublicKeyInfo;
+      if (publicKeyInfo.algorithmReadableName != 'RSA' ||
+          (publicKeyInfo.length ?? 0) < 2048 ||
+          (publicKeyInfo.exponent ?? 0) < 3) {
         return false;
       }
       final instant = (now ?? DateTime.now()).toUtc();
-      if (instant.isBefore(parsed.validity.notBefore.toUtc()) ||
-          instant.isAfter(parsed.validity.notAfter.toUtc())) {
+      if (instant.isBefore(tbs.validity.notBefore.toUtc()) ||
+          instant.isAfter(tbs.validity.notAfter.toUtc())) {
         return false;
       }
       final modulus = X509Utils.getModulusFromRSAX509Pem(pem);
       final publicKey = RSAPublicKey(
         modulus,
-        BigInt.from(publicKeyData.exponent!),
+        BigInt.from(publicKeyInfo.exponent!),
       );
       final serverFingerprint = sha256.convert(serverCertificateDer).bytes;
       return CryptoUtils.rsaVerify(

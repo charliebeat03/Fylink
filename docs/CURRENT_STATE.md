@@ -9,12 +9,13 @@ La rama foundation/initial-spec contiene la base documental, visual y de red de 
 - Android Flutter: interfaz inicial, codec JSON/binario, identidad RSA persistente, SAS y transporte TCP/TLS.
 - Android: discovery UDP broadcast, stream TCP y almacenamiento local seguro de peers.
 - Android: construcción y validación de hello v1, con nonce CSPRNG, certificado DER, fingerprint y binding TLS.
-- Android: validación de pair_begin con certificado X.509, vigencia, RSA >=2048 bits, fingerprint y firma RSA-SHA256 PKCS#1.
+- Android: validación de pair_begin con X.509, vigencia, RSA >=2048 bits, fingerprint y firma RSA-SHA256 PKCS#1. El parser usa las estructuras X.509 vigentes de basic_utils.
 - Android: PairingApproval exige confirmación local y remota antes de guardar el pin; PairingSessionGate bloquea mensajes de aplicación y frames binarios antes de paired.
 - Windows WPF .NET Framework 4.8: codecs, identidad RSA protegida por DPAPI, SAS, TLS 1.2, discovery UDP y almacenamiento de peers.
 - Windows: validación de hello y pair_begin, binding TLS/hello, fingerprint y firma RSA-SHA256.
 - Windows: PairingApproval y PairingSessionGate equivalentes; el pin solo se persiste tras confirmación local y remota.
-- Workflow 48238856181: analyze, pruebas, APK debug y compilación WPF correctos para la iteración 9. Las iteraciones 10 y 11 están pendientes de CI.
+- Workflow 48238856181: analyze, pruebas, APK debug y compilación WPF correctos para la iteración 9.
+- Workflow 48570740187: Windows compiló correctamente; Android falló en analyze por tres avisos de API X.509 obsoleta, ahora corregidos. La ejecución se disparó antes de incorporar la iteración 11.
 
 ## Límites y pendientes
 - La máquina de aprobación y el gate están implementados como componentes puros, pero aún no están conectados al ciclo de vida de sockets TLS.
@@ -25,4 +26,4 @@ La rama foundation/initial-spec contiene la base documental, visual y de red de 
 - No está lista para pruebas de usuario.
 
 ## Siguiente etapa
-Integrar la máquina de aprobación al transporte TLS y enlazar discovery con las interfaces; después implementar envío/recepción de archivos en streaming.
+Validar las iteraciones 10 a 12 y conectar la máquina de aprobación al transporte TLS y a las interfaces.
