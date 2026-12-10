@@ -25,7 +25,7 @@ La conexión TCP/TLS puede iniciarse desde cualquiera de las dos interfaces. Par
 Todos los mensajes usan el envelope v1 existente: `v`, `type`, `id` UUID y `body`.
 
 - `hello`: `protocolMin`, `protocolMax`, `deviceId`, `displayName`, `platform`, `tcpPort`, `certificateDer`, `nonce`, `capabilities`.
-- `pair_begin`: `certificateDer`, `fingerprint`, `deviceId`, `displayName`, `platform`, `signature`. All identity fields are mandatory; `deviceId` must equal the certificate fingerprint.
+- `pair_begin`: `certificateDer`, `fingerprint`, `deviceId`, `displayName`, `platform`, `signature`. All identity fields are mandatory. `fingerprint` is the SHA-256 certificate fingerprint; `deviceId` is a persistent random UUID generated once per installation and remains stable if the certificate is rotated.
 - `pair_confirm`: `approved` boolean y `sas` de seis dígitos. Un rechazo no incluye información sensible adicional.
 - `pair_result`: `status` enum (`paired`, `rejected`, `storage_error`).
 
@@ -35,7 +35,7 @@ Los mensajes duplicados, UUID repetidos, campos obligatorios ausentes, tipos inc
 
 - TLS debe cifrar el canal, pero el certificado autofirmado no se considera confiable solo por completar TLS.
 - El callback TLS puede permitir provisionalmente el certificado autofirmado para establecer el canal; inmediatamente después, el handshake de aplicación debe exigir coincidencia exacta entre certificado TLS y certificado DER de `hello`.
-- Si ya existe un pin para el dispositivo, cualquier cambio de fingerprint debe abortar sin mostrar un flujo normal de primer emparejamiento. El cambio requiere revocación explícita del pin anterior y un nuevo emparejamiento iniciado por el usuario.
+- El `deviceId` persistente identifica la instalación y no se deriva del certificado. Si ya existe un pin para ese dispositivo, cualquier cambio de fingerprint debe abortar sin mostrar un flujo normal de primer emparejamiento. El cambio requiere revocación explícita del pin anterior y un nuevo emparejamiento iniciado por el usuario.
 - Nunca aceptar certificados remotos de forma silenciosa ni permitir mensajes de aplicación/binarios antes de `paired`.
 
 ## Criterios de aceptación para la integración

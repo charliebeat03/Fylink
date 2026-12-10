@@ -10,10 +10,12 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - Android: discovery UDP broadcast, stream TCP y almacenamiento local seguro de peers.
 - Android: construcción y validación de hello v1, nonce CSPRNG, certificado DER, fingerprint y binding TLS.
 - Android: validación de pair_begin con X.509, vigencia, RSA >=2048, fingerprint y firma RSA-SHA256 PKCS#1.
+- Android: UUID persistente de instalación independiente del fingerprint, con migración automática.
 - Android: extracción de SubjectPublicKeyInfo DER desde hexadecimal según la API real de basic_utils, con comprobación de modulus y exponente.
 - Android: PairingApproval exige confirmación local y remota antes de guardar el pin; PairingSessionGate bloquea datos de aplicación y frames binarios antes de paired.
 - Windows WPF .NET Framework 4.8: codecs, identidad RSA protegida por DPAPI, SAS, TLS 1.2, discovery UDP y almacenamiento de peers.
 - Windows: validación de hello y pair_begin, binding TLS/hello, fingerprint y firma RSA-SHA256.
+- Windows: UUID persistente de instalación protegido con DPAPI.
 - Windows: PairingApproval y PairingSessionGate equivalentes; el pin solo se persiste tras confirmación local y remota.
 - Método de trabajo, cadencia y control de entregables documentados en `WORKING_METHOD.md`.
 - CI 48574673130 sobre commit `c218e6679a14b7c5ab9f96823500a1290288a49f`: Android analyze, tests, APK debug y artifact correctos; build WPF y artifact correctos. Ambos jobs terminaron en success.

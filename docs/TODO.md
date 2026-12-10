@@ -9,7 +9,8 @@
 - [x] Validación pair_begin, certificado X.509, vigencia, RSA >=2048, fingerprint y firma en ambas plataformas.
 - [x] Máquina de aprobación mutua y gate de sesión como componentes aislados.
 - [x] Corregir verificación RSA Android: SubjectPublicKeyInfo hexadecimal, modulus/exponente y firma RSA-SHA256/PKCS#1.
-- [x] Contrato de metadatos obligatorio en pair_begin y detección de cambio de certificado por deviceId en ambas plataformas.
+- [x] Contrato de metadatos obligatorio en pair_begin.
+- [x] UUID persistente independiente del fingerprint en ambas plataformas, base para detectar rotación de certificados.
 - [ ] Integrar handshake y pinning con sockets TLS reales.
 - [ ] Aprobar icono y completar pantallas Figma.
 

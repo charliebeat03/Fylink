@@ -67,3 +67,12 @@
 ## Iteración 16 - siguiente
 - Conectar estas primitivas a sockets TLS mediante coordinadores de sesión y pruebas loopback de host/joiner.
 - Añadir pruebas equivalentes en Windows y cerrar el gate de datos hasta resultado mutuo.
+
+
+## Iteración 16 - identidad estable de instalación
+- Se corrigió un defecto de diseño: derivar `deviceId` del fingerprint impedía reconocer una misma instalación después de rotar su certificado.
+- Android persiste un UUID de instalación en Flutter Secure Storage; las instalaciones existentes reciben uno durante la migración sin regenerar el certificado.
+- Windows persiste un UUID independiente protegido con DPAPI.
+- `hello` y `pair_begin` separan el UUID estable del fingerprint criptográfico. Las validaciones comprueban el UUID y calculan el fingerprint desde el certificado.
+- Se añadió una prueba Android de independencia entre deviceId y fingerprint.
+- El coordinador TLS permanece pendiente.
