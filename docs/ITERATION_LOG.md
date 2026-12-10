@@ -51,15 +51,8 @@
 - Se definieron estados de error, comportamiento ante certificados cambiados, mensajes duplicados/fuera de orden y criterios de integración loopback.
 - La especificación no representa implementación ejecutable: el coordinador de sockets sigue pendiente.
 
-## Iteración 15 - siguiente
-- Implementar coordinador de pairing sobre sockets TLS en Dart y C#, con aprobación, persistencia, resultados y gate.
-- Añadir pruebas loopback para ambos roles y errores.
-
-## Iteración 16 - siguiente
-- Integrar discovery y listener con las interfaces Android/Windows, con conexión manual como fallback.
-
 ## Iteración 15 - identidad de peer y política de cambio de clave
-- `pair_begin` ahora exige `deviceId`, `displayName` y `platform` además del certificado, fingerprint y firma; deviceId debe ser exactamente el fingerprint del certificado presentado.
+- `pair_begin` exige `deviceId`, `displayName` y `platform` además del certificado, fingerprint y firma. La identidad persistente se separó del fingerprint en la Iteración 16.
 - Dart y C# validan el mismo contrato y devuelven los metadatos validados para crear el pin sin valores genéricos.
 - Los almacenes de pins permiten buscar por deviceId y rechazar un certificado distinto para un dispositivo ya conocido. La revocación explícita sigue siendo requisito para volver a emparejar una identidad cambiada.
 - Se añadieron aserciones Android para los metadatos de pair_begin. CI debe validar la compilación/análisis tras este cambio.
@@ -76,3 +69,11 @@
 - `hello` y `pair_begin` separan el UUID estable del fingerprint criptográfico. Las validaciones comprueban el UUID y calculan el fingerprint desde el certificado.
 - Se añadió una prueba Android de independencia entre deviceId y fingerprint.
 - El coordinador TLS permanece pendiente.
+
+
+## Iteración 18 - coordinador de pairing de sesión
+- Android incorpora `PairingSessionCoordinator` con roles host/joiner sobre `SecureSocket`: hello, pair_begin bilateral, SAS, confirmación bilateral, persistencia del pin, pair_result y apertura del gate.
+- Windows incorpora el coordinador equivalente sobre un `Stream` TLS, con los mismos mensajes, orden y validaciones.
+- El joiner comprueba que el certificado TLS, el hello y el pair_begin del host corresponden a la misma identidad. Ambos lados rechazan frames binarios antes del pairing y cierran el transporte ante errores.
+- La aprobación de usuario se inyecta como callback para mantener la lógica de red separada de la UI.
+- Pendiente: conectar callbacks a diálogos reales, ejecutar pruebas loopback automatizadas para ambos roles y conectar el coordinador al ciclo de vida de discovery/listener. La implementación no se declara probada en red física.

@@ -4,7 +4,7 @@ import 'package:fylink/src/security/peer_pin_store.dart';
 
 void main() {
   PeerPin peer() => PeerPin(
-    deviceId: 'sha256:${'a' * 64}',
+    deviceId: '12345678-1234-4234-8234-123456789abc',
     displayName: 'Windows PC',
     platform: 'windows',
     fingerprint: 'sha256:${'a' * 64}',

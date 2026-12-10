@@ -18,8 +18,10 @@ class PeerPin {
   final String fingerprint;
   final DateTime pairedAt;
 
-  static final RegExp _fingerprintPattern =
-      RegExp(r'^sha256:[0-9a-f]{64}$');
+  static final RegExp deviceIdPattern = RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+  );
+  static final RegExp fingerprintPattern = RegExp(r'^sha256:[0-9a-f]{64}$');
 
   factory PeerPin.fromJson(Map<String, Object?> json) {
     final deviceId = json['deviceId'];
@@ -27,10 +29,10 @@ class PeerPin {
     final platform = json['platform'];
     final fingerprint = json['fingerprint'];
     final pairedAt = json['pairedAt'];
-    if (deviceId is! String || deviceId.trim().isEmpty ||
+    if (deviceId is! String || !deviceIdPattern.hasMatch(deviceId) ||
         displayName is! String || displayName.trim().isEmpty ||
         platform is! String || !{'android', 'windows'}.contains(platform) ||
-        fingerprint is! String || !_fingerprintPattern.hasMatch(fingerprint) ||
+        fingerprint is! String || !fingerprintPattern.hasMatch(fingerprint) ||
         pairedAt is! String) {
       throw const FormatException('Invalid Fylink peer pin.');
     }
@@ -54,12 +56,9 @@ class PeerPin {
   };
 }
 
-/// Stores only public identity pins. Private keys remain in their own secure
-/// storage entries. Call saveApprovedPeer only after mutual SAS confirmation.
+/// Stores public peer pins; private keys remain in their own secure entries.
 class PeerPinStore {
-  PeerPinStore({
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
-  }) : _storage = storage;
+  PeerPinStore({FlutterSecureStorage storage = const FlutterSecureStorage()}) : _storage = storage;
 
   static const _storageKey = 'fylink.peer-pins.v1';
   final FlutterSecureStorage _storage;
@@ -75,14 +74,11 @@ class PeerPinStore {
     }).toList(growable: false);
   }
 
-  Future<bool> containsFingerprint(String fingerprint) async {
-    final pins = await list();
-    return pins.any((pin) => pin.fingerprint == fingerprint);
-  }
+  Future<bool> containsFingerprint(String fingerprint) async =>
+      (await list()).any((pin) => pin.fingerprint == fingerprint);
 
   Future<PeerPin?> findByDeviceId(String deviceId) async {
-    final pins = await list();
-    for (final pin in pins) {
+    for (final pin in await list()) {
       if (pin.deviceId == deviceId) return pin;
     }
     return null;
@@ -96,28 +92,22 @@ class PeerPinStore {
   }
 
   Future<void> saveApprovedPeer(PeerPin peer) async {
-    if (!PeerPin._fingerprintPattern.hasMatch(peer.fingerprint)) {
+    if (!PeerPin.deviceIdPattern.hasMatch(peer.deviceId)) {
+      throw ArgumentError.value(peer.deviceId, 'deviceId');
+    }
+    if (!PeerPin.fingerprintPattern.hasMatch(peer.fingerprint)) {
       throw ArgumentError.value(peer.fingerprint, 'fingerprint');
     }
     final pins = await list();
     final updated = [
-      ...pins.where((pin) =>
-          pin.fingerprint != peer.fingerprint && pin.deviceId != peer.deviceId),
+      ...pins.where((pin) => pin.fingerprint != peer.fingerprint && pin.deviceId != peer.deviceId),
       peer,
     ];
-    await _storage.write(
-      key: _storageKey,
-      value: jsonEncode(updated.map((pin) => pin.toJson()).toList()),
-    );
+    await _storage.write(key: _storageKey, value: jsonEncode(updated.map((pin) => pin.toJson()).toList()));
   }
 
   Future<void> revokeFingerprint(String fingerprint) async {
-    final pins = await list();
-    final updated =
-        pins.where((pin) => pin.fingerprint != fingerprint).toList();
-    await _storage.write(
-      key: _storageKey,
-      value: jsonEncode(updated.map((pin) => pin.toJson()).toList()),
-    );
+    final updated = (await list()).where((pin) => pin.fingerprint != fingerprint).toList();
+    await _storage.write(key: _storageKey, value: jsonEncode(updated.map((pin) => pin.toJson()).toList()));
   }
 }

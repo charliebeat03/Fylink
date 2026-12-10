@@ -17,6 +17,7 @@ namespace Fylink.Windows.Security {
   }
 
   public sealed class PeerPinStore {
+    private static readonly Regex DeviceIdPattern = new Regex(@"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", RegexOptions.Compiled);
     private static readonly Regex FingerprintPattern =
       new Regex(@"^sha256:[0-9a-f]{64}$", RegexOptions.Compiled);
     private readonly string path;
@@ -89,7 +90,7 @@ namespace Fylink.Windows.Security {
     }
 
     private static void Validate(PeerPinRecord peer) {
-      if (peer == null || String.IsNullOrWhiteSpace(peer.DeviceId) ||
+      if (peer == null || !DeviceIdPattern.IsMatch(peer.DeviceId ?? String.Empty) ||
           String.IsNullOrWhiteSpace(peer.DisplayName) ||
           (peer.Platform != "android" && peer.Platform != "windows") ||
           !FingerprintPattern.IsMatch(peer.Fingerprint ?? String.Empty))

@@ -3,7 +3,7 @@ import 'package:fylink/src/security/peer_pin_store.dart';
 
 void main() {
   const valid = <String, Object?>{
-    'deviceId': 'device-123',
+    'deviceId': '12345678-1234-4234-8234-123456789abc',
     'displayName': 'Mi PC',
     'platform': 'windows',
     'fingerprint': 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
@@ -27,7 +27,7 @@ void main() {
       throwsFormatException,
     );
     expect(
-      () => PeerPin.fromJson({...valid, 'deviceId': ''}),
+      () => PeerPin.fromJson({...valid, 'deviceId': 'not-a-uuid'}),
       throwsFormatException,
     );
   });

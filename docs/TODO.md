@@ -17,8 +17,9 @@
 ## P1: conectividad
 - [x] Primitivas TCP/TLS y discovery LAN UDP broadcast.
 - [x] Reader/writer Dart tolerante a fragmentación y concatenación TCP.
-- [ ] Implementar `hello/pair_begin/pair_confirm/pair_result` sobre sockets TLS en Dart y C#.
-- [ ] Aplicar pinning a peers conocidos y bloquear certificados cambiados.
+- [x] Implementar coordinadores host/joiner `hello/pair_begin/pair_confirm/pair_result` sobre TLS en Dart y C#.
+- [x] Aplicar pinning por deviceId y bloquear certificados cambiados.
+- [ ] Conectar coordinadores a listeners/discovery y diálogos reales de aprobación.
 - [ ] Añadir pruebas loopback host/joiner, rechazo, timeout y errores de almacenamiento.
 - [ ] Integrar discovery y listeners en ambas interfaces.
 - [ ] Añadir conexión manual IP:puerto y QR.

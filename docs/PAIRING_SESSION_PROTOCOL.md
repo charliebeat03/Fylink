@@ -1,6 +1,6 @@
 # Pairing de sesión sobre TLS
 
-Estado: especificación de implementación, todavía no conectada a los sockets.
+Estado: coordinadores de sesión implementados en Dart y C#; integración con UI/listeners y pruebas loopback automatizadas pendientes.
 
 ## Objetivo
 
@@ -11,7 +11,7 @@ Convertir las primitivas existentes (`hello`, `pair_begin`, SAS, aprobación mut
 La conexión TCP/TLS puede iniciarse desde cualquiera de las dos interfaces. Para el handshake de aplicación, el extremo que acepta el socket actúa como **host** y el que conecta como **joiner**. No se debe inferir el rol a partir de Android/Windows.
 
 1. El host crea un nonce criptográfico nuevo de 32 bytes y envía `hello` con versión, identidad, certificado DER, nombre, plataforma y puerto.
-2. El joiner compara byte a byte el certificado de `hello` con el certificado presentado por el socket TLS, comprueba la huella `deviceId`, versión, metadatos y nonce.
+2. El joiner compara byte a byte el certificado de `hello` con el certificado presentado por el socket TLS, comprueba el UUID persistente `deviceId`, versión, metadatos y nonce.
 3. El joiner envía `pair_begin`: su certificado DER, fingerprint y firma RSA-SHA256/PKCS#1 del desafío `FYLINK-PAIR-V1 || nonce || SHA256(certificado host)`.
 4. El host valida vigencia, clave RSA de al menos 2048 bits, fingerprint y prueba de posesión. Después envía su propio `pair_begin` firmado con el mismo nonce y la huella del certificado del joiner. Así ambos extremos prueban posesión de su clave privada.
 5. Ambos calculan el SAS con el mismo nonce y las dos huellas ordenadas. La UI debe mostrar el mismo código en ambos equipos y pedir confirmación explícita. No se acepta una aprobación por timeout, por discovery ni por una confirmación de la otra parte.
