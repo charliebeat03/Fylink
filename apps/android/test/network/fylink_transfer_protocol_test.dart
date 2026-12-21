@@ -13,6 +13,9 @@ void main() {
     expect(parsed.sha256, digest);
     expect(() => FylinkTransferProtocol.offer(transferId: transferId, fileName: '../secreto.txt', size: 1, sha256: digest), throwsArgumentError);
     expect(() => FylinkTransferProtocol.offer(transferId: transferId, fileName: List.filled(256, 'a').join(), size: 1, sha256: digest), throwsArgumentError);
+    for (final unsafeName in ['CON', 'con.txt', 'AUX.log', 'trailing.', 'trailing ', 'bad?.jpg', 'pipe|name']) {
+      expect(() => FylinkTransferProtocol.offer(transferId: transferId, fileName: unsafeName, size: 1, sha256: digest), throwsArgumentError, reason: unsafeName);
+    }
   });
 
   test('validates decision, ready, finish and result against transfer ID', () {

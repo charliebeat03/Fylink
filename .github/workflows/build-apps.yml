@@ -67,6 +67,33 @@ jobs:
               groovy.write_text(content)
           else:
               raise SystemExit("Generated Android Gradle file was not found.")
+          root_gradle = Path("android/build.gradle.kts")
+          if root_gradle.exists():
+              root_content = root_gradle.read_text()
+              override = """
+          // FYLINK_COMPILE_SDK_OVERRIDE: align Android plugin modules with the app.
+          subprojects {
+              val targetProject = this
+              afterEvaluate {
+                  val androidExtension = targetProject.extensions.findByName("android")
+                  if (androidExtension != null) {
+                      val setter = androidExtension.javaClass.methods.firstOrNull { method ->
+                          (method.name == "compileSdkVersion" || method.name == "setCompileSdkVersion") &&
+                          method.parameterCount == 1 &&
+                          method.parameterTypes[0] == Int::class.javaPrimitiveType
+                      }
+                      setter?.invoke(androidExtension, 36)
+                  }
+              }
+          }
+          """
+              if "FYLINK_COMPILE_SDK_OVERRIDE" not in root_content:
+                  marker = 'subprojects {\\n    project.evaluationDependsOn(":app")\\n}'
+                  if marker in root_content:
+                      root_content = root_content.replace(marker, override + "\\n" + marker, 1)
+                  else:
+                      root_content += "\\n" + override
+                  root_gradle.write_text(root_content)
           PY
       - name: Install Android API 36
         shell: bash

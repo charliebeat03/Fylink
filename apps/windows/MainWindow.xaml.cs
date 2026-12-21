@@ -174,7 +174,7 @@ namespace Fylink.Windows {
     private async void SendButton_Click(object sender, RoutedEventArgs e) {
       var session = SessionsList.SelectedItem as ActiveSession;
       if (session == null || transferBusy) return;
-      var picker = new OpenFileDialog { Title = "Selecciona los archivos que deseas enviar", Multiselect = true, CheckFileExists = true };
+      var picker = new OpenFileDialog { Title = "Selecciona los archivos que deseas enviar", Multiselect = false, CheckFileExists = true };
       if (picker.ShowDialog(this) != true) return;
       SetTransferBusy(true, "Preparando archivos…");
       try {

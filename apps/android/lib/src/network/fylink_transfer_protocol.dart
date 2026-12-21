@@ -96,7 +96,38 @@ class FylinkTransferProtocol {
 
   static void _validateFileName(String name) {
     final bytes = utf8.encode(name);
-    if (name.isEmpty || name == '.' || name == '..' || name.contains('/') || name.codeUnits.contains(92) || name.contains(':') || name.contains('\u0000') || bytes.length > maxFileNameBytes) throw ArgumentError.value(name, 'fileName', 'Unsafe or oversized file name.');
+    final reservedWindowsName = RegExp(r'^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\..*)?
+  }
+
+  static bool _isSha256(String value) => RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(value);
+  static void _validateId(String value) { if (!_isUuid(value)) throw ArgumentError.value(value, 'transferId'); }
+  static bool _isUuid(String value) => RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$').hasMatch(value);
+
+  static String _newUuid() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
+    final h = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
+  }
+}
+
+class TransferOffer {
+  const TransferOffer({required this.transferId, required this.fileName, required this.size, required this.sha256, required this.mimeType});
+  final String transferId, fileName, sha256, mimeType;
+  final int size;
+}
+
+class TransferFinish {
+  const TransferFinish({required this.bytesTransferred, required this.sha256});
+  final int bytesTransferred;
+  final String sha256;
+}
+, caseSensitive: false).hasMatch(name);
+    final invalidWindowsCharacter = name.codeUnits.any((unit) => unit < 32) || RegExp(r'[<>:"/\\\\|?*]').hasMatch(name);
+    if (name.isEmpty || name == '.' || name == '..' || name.endsWith('.') || name.endsWith(' ') || reservedWindowsName || invalidWindowsCharacter || bytes.length > maxFileNameBytes) {
+      throw ArgumentError.value(name, 'fileName', 'Unsafe or oversized file name.');
+    }
   }
 
   static bool _isSha256(String value) => RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(value);

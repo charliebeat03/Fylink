@@ -85,6 +85,14 @@ namespace Fylink.Windows.Networking {
     private static string GetString(IDictionary<string,object> b,string key) { if(!b.ContainsKey(key) || !(b[key] is string)) throw new FormatException("Missing "+key+"."); return (string)b[key]; }
     private static long GetLong(IDictionary<string,object> b,string key) { if(!b.ContainsKey(key) || !(b[key] is long || b[key] is int)) throw new FormatException("Missing or invalid "+key+"."); return Convert.ToInt64(b[key]); }
     private static void ValidateId(string id) { if(!Uuid.IsMatch(id??"")) throw new ArgumentException("Invalid transfer ID."); }
-    private static void ValidateName(string name) { if(String.IsNullOrEmpty(name) || name=="." || name==".." || name.IndexOfAny(new[]{'/','\\',':','\0'})>=0 || Encoding.UTF8.GetByteCount(name)>MaxFileNameBytes) throw new ArgumentException("Unsafe or oversized file name."); }
+    private static void ValidateName(string name) {
+      if(String.IsNullOrEmpty(name) || name=="." || name==".." || name.EndsWith(".",StringComparison.Ordinal) || name.EndsWith(" ",StringComparison.Ordinal) || Encoding.UTF8.GetByteCount(name)>MaxFileNameBytes)
+        throw new ArgumentException("Unsafe or oversized file name.");
+      if(name.Any(c => c < 32 || "<>:\"/\\|?*".IndexOf(c)>=0))
+        throw new ArgumentException("File name contains a character unsupported by Windows.");
+      string stem=name.Split('.')[0];
+      if(Regex.IsMatch(stem,@"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$",RegexOptions.IgnoreCase))
+        throw new ArgumentException("File name is reserved by Windows.");
+    }
   }
 }

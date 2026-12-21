@@ -23,6 +23,12 @@ namespace Fylink.Windows.Tests {
     private static async Task Run() {
       string root = Path.Combine(Path.GetTempPath(), "Fylink-Windows-Tests-" + Guid.NewGuid().ToString("N"));
       Directory.CreateDirectory(root);
+      foreach (string unsafeName in new[] { "CON", "con.txt", "AUX.log", "trailing.", "trailing ", "bad?.jpg", "pipe|name" }) {
+        bool rejected = false;
+        try { FylinkTransferProtocol.Offer(Guid.NewGuid().ToString("D"), unsafeName, 1, new string('a', 64)); }
+        catch (ArgumentException) { rejected = true; }
+        if (!rejected) throw new Exception("Unsafe Windows filename was accepted: " + unsafeName);
+      }
       var listener = new TcpListener(IPAddress.Loopback, 0);
       listener.Start();
       try {

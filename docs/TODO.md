@@ -40,7 +40,8 @@
 - [x] Ejecutar test loopback C# en Windows CI (transferencia 700 KB y archivo vacío).
 - [ ] Emparejar Android y Windows en LAN/hotspot.
 - [ ] Enviar y recibir foto en ambas direcciones entre dispositivos físicos Android↔Windows.
-- [ ] Progreso, cancelación básica y verificación SHA-256.
+- [x] Progreso y verificación SHA-256.
+- [ ] Cancelación segura de transferencias en curso.
 - [ ] Pruebas físicas en Wi-Fi y hotspots.
 
 ## P3: producto

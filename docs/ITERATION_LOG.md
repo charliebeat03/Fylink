@@ -154,3 +154,8 @@
 - Windows compiló WPF, compiló el proyecto de pruebas y ejecutó correctamente las transferencias loopback de 700 KB y archivo vacío.
 - Se redactó `QUICK_START.md` con la conexión, comparación SAS, envío/recepción, conexión manual y límites reales del MVP.
 - La nueva ejecución CI debe confirmar que Android analyze, tests y APK terminan correctamente.
+
+## Iteración 31 - compileSdk homogéneo en módulos Android
+- CI 50839237218 confirmó que fijar `:app` en compileSdk 36 no basta: el módulo Gradle `:file_picker` mantiene compileSdk 34 y su metadata rechaza `flutter_plugin_android_lifecycle 2.0.35`, que requiere API 36.
+- El workflow añade una sobreescritura Gradle posterior a la evaluación de cada subproyecto Android, fijando compileSdk 36 también en los módulos de plugins. Se mantiene minSdk 26 y targetSdk independiente.
+- Esta corrección se valida en la siguiente CI antes de considerar generado el APK.
