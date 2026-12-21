@@ -159,3 +159,10 @@
 - CI 50839237218 confirmó que fijar `:app` en compileSdk 36 no basta: el módulo Gradle `:file_picker` mantiene compileSdk 34 y su metadata rechaza `flutter_plugin_android_lifecycle 2.0.35`, que requiere API 36.
 - El workflow añade una sobreescritura Gradle posterior a la evaluación de cada subproyecto Android, fijando compileSdk 36 también en los módulos de plugins. Se mantiene minSdk 26 y targetSdk independiente.
 - Esta corrección se valida en la siguiente CI antes de considerar generado el APK.
+
+
+## Iteración 32 - artefactos de distribución MVP
+- CI 50841897393 completó con éxito ambos jobs: Windows Release + tests loopback; Android API 36 + analyze + 28 tests + APK debug.
+- Se descargaron e inspeccionaron los artefactos. El APK debug resultó demasiado grande para una distribución práctica (aprox. 152 MB).
+- El workflow pasa a generar APK Android Release. Windows se empaqueta como ZIP con `Fylink.exe` y un LEEME con requisitos (.NET Framework 4.8) y pasos de ejecución.
+- La transferencia física Android↔Windows sigue siendo una validación manual pendiente; no se declara MVP plenamente validado hasta completar el checklist.

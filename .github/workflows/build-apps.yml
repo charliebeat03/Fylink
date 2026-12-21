@@ -110,13 +110,13 @@ jobs:
       - name: Unit tests
         working-directory: apps/android
         run: flutter test
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: apps/android
-        run: flutter build apk --debug
+        run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: fylink-android-debug
-          path: apps/android/build/app/outputs/flutter-apk/app-debug.apk
+          name: fylink-android-release
+          path: apps/android/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
   windows:
     runs-on: windows-latest
@@ -130,8 +130,28 @@ jobs:
       - name: Run Windows transfer integration tests
         shell: pwsh
         run: .\\apps\\windows.tests\\bin\\Release\\Fylink.Windows.Tests.exe
+      - name: Package Windows executable
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "Fylink-Windows"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "apps/windows/bin/Release/Fylink.exe" $stage
+          @"
+          FYLINK FOR WINDOWS
+          
+          Requirements:
+          - Windows 10 or Windows 11.
+          - Microsoft .NET Framework 4.8.
+          - Wi-Fi or local hotspot shared with the Android device.
+          
+          Run Fylink.exe to start the app. No internet account or cloud service is required.
+          Keep Windows Firewall enabled and allow Fylink on private networks when prompted.
+          
+          This is an MVP build. Automatic discovery and manual IP connection are supported.
+          "@ | Set-Content -Encoding UTF8 (Join-Path $stage "LEEME.txt")
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath "Fylink-Windows.zip" -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: fylink-windows-build
-          path: apps/windows/bin/Release/**
+          name: fylink-windows-release
+          path: Fylink-Windows.zip
           if-no-files-found: error
