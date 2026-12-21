@@ -31,7 +31,7 @@
 - [ ] Validar compatibilidad de red en Android 8+ y multicast lock en equipos reales.
 
 ## P2: MVP
-- [ ] Mantener reader/writer de sesión activos después del pairing.
+- [x] Mantener reader/writer de sesión activos después del pairing en Android; Windows conserva el stream TLS.
 - [x] Contratos y validadores de mensajes de transferencia en Dart/C#.
 - [ ] Motor streaming con temporales, SHA-256 incremental y rename atómico.
 - [ ] Selector de archivos y recepción con diálogo/SAF.

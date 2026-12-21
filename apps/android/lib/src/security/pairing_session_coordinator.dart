@@ -13,6 +13,8 @@ import 'pairing_handshake.dart';
 import 'pairing_sas.dart';
 import 'peer_pin_store.dart';
 
+typedef PairingSessionReady = void Function(PairingSessionGate gate, FylinkFrameStreamReader reader, FylinkFrameStreamWriter writer);
+
 typedef PairingConsent = Future<bool> Function({
   required String displayName,
   required String platform,
@@ -45,6 +47,7 @@ class PairingSessionCoordinator {
   Future<PairingSessionGate> join({
     required SecureSocket socket,
     required PairingConsent requestConsent,
+    PairingSessionReady? onPaired,
   }) async {
     final reader = FylinkFrameStreamReader(socket);
     final writer = FylinkFrameStreamWriter(socket);
@@ -132,12 +135,13 @@ class PairingSessionCoordinator {
       if (!gate.allowsBinary() || !gate.allowsControl('transfer_offer')) {
         throw StateError('Pairing gate did not open after mutual approval.');
       }
+      onPaired?.call(gate, reader, writer);
       return gate;
     } catch (_) {
       socket.destroy();
       rethrow;
     } finally {
-      await reader.close();
+      if (onPaired == null) await reader.close();
     }
   }
 
@@ -145,6 +149,7 @@ class PairingSessionCoordinator {
     required SecureSocket socket,
     required int tcpPort,
     required PairingConsent requestConsent,
+    PairingSessionReady? onPaired,
   }) async {
     final reader = FylinkFrameStreamReader(socket);
     final writer = FylinkFrameStreamWriter(socket);
@@ -225,12 +230,13 @@ class PairingSessionCoordinator {
       if (!gate.allowsBinary() || !gate.allowsControl('transfer_offer')) {
         throw StateError('Pairing gate did not open after mutual approval.');
       }
+      onPaired?.call(gate, reader, writer);
       return gate;
     } catch (_) {
       socket.destroy();
       rethrow;
     } finally {
-      await reader.close();
+      if (onPaired == null) await reader.close();
     }
   }
 

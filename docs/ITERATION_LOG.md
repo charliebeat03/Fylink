@@ -111,3 +111,11 @@
 - Android incorpora pruebas unitarias de round-trip, correspondencia de transferId y rechazo de metadatos inválidos.
 - Windows incluye el nuevo contrato en el proyecto WPF. La compilación CI verificará la integración.
 - No se declara transferencia implementada: todavía faltan el motor streaming y la continuidad del canal después del pairing.
+
+## Iteración 23 - continuidad del canal después del pairing
+- Se corrigió un defecto de ciclo de vida: Android cerraba el FylinkFrameStreamReader al terminar el handshake, lo que impedía usar con seguridad el mismo socket para la transferencia.
+- PairingSessionCoordinator ahora puede entregar el gate, reader y writer al propietario de la sesión una vez recibido el pair_result remoto.
+- FylinkPairedSession conserva los objetos de lectura/escritura y los cierra al cerrar la sesión; no se crea una segunda suscripción al stream TCP.
+- La prueba TLS loopback amplía la negociación: después de emparejar, intercambia ping/pong por el canal retenido.
+- Windows ya opera directamente sobre el stream TLS y no necesitó una segunda suscripción.
+- El CI debe confirmar analyze, tests y build de ambas plataformas antes de cerrar esta iteración.

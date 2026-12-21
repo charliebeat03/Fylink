@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fylink/src/security/device_identity.dart';
+import 'package:fylink/src/network/fylink_frame_codec.dart';
+import 'package:fylink/src/network/fylink_frame_stream.dart';
 import 'package:fylink/src/security/pairing_session_coordinator.dart';
 import 'package:fylink/src/security/peer_pin_store.dart';
 
@@ -72,9 +74,12 @@ void main() {
 
       String? hostSas;
       String? joinSas;
+      FylinkFrameStreamReader? hostReader, joinReader;
+      FylinkFrameStreamWriter? hostWriter, joinWriter;
       final hostFuture = host.host(
         socket: hostSocket,
         tcpPort: server.port,
+        onPaired: (gate, reader, writer) { hostReader = reader; hostWriter = writer; },
         requestConsent: ({
           required String displayName,
           required String platform,
@@ -90,6 +95,7 @@ void main() {
       );
       final joinFuture = join.join(
         socket: joinSocket,
+        onPaired: (gate, reader, writer) { joinReader = reader; joinWriter = writer; },
         requestConsent: ({
           required String displayName,
           required String platform,
@@ -114,6 +120,14 @@ void main() {
       }
       expect(hostPins.records, hasLength(1));
       expect(joinPins.records, hasLength(1));
+      joinWriter!.writeJson({'v': 1, 'type': 'ping', 'id': '00000000-0000-4000-8000-000000000001', 'body': <String, Object?>{}});
+      final nextFrame = FylinkFrameCodec.decodeFrame(await hostReader!.readFrame());
+      expect((nextFrame as JsonFylinkFrame).message['type'], 'ping');
+      hostWriter!.writeJson({'v': 1, 'type': 'pong', 'id': '00000000-0000-4000-8000-000000000002', 'body': <String, Object?>{}});
+      final response = FylinkFrameCodec.decodeFrame(await joinReader!.readFrame());
+      expect((response as JsonFylinkFrame).message['type'], 'pong');
+      await hostReader!.close();
+      await joinReader!.close();
     } finally {
       hostSocket?.destroy();
       joinSocket?.destroy();

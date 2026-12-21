@@ -6,6 +6,7 @@ import '../security/pairing_session_coordinator.dart';
 import '../security/device_identity.dart';
 import '../security/peer_pin_store.dart';
 import 'fylink_discovery.dart';
+import 'fylink_frame_stream.dart';
 import 'fylink_tls_transport.dart';
 
 enum FylinkConnectionDirection { incoming, outgoing }
@@ -14,6 +15,8 @@ class FylinkPairedSession {
   FylinkPairedSession({
     required this.socket,
     required this.gate,
+    required this.reader,
+    required this.writer,
     required this.deviceName,
     required this.platform,
     required this.direction,
@@ -22,6 +25,8 @@ class FylinkPairedSession {
 
   final SecureSocket socket;
   final PairingSessionGate gate;
+  final FylinkFrameStreamReader reader;
+  final FylinkFrameStreamWriter writer;
   final String deviceName;
   final String platform;
   final FylinkConnectionDirection direction;
@@ -32,6 +37,7 @@ class FylinkPairedSession {
   void close() {
     if (_closed) return;
     _closed = true;
+    unawaited(reader.close());
     socket.destroy();
     _onClosed(socket);
   }
@@ -131,18 +137,15 @@ class FylinkNetworkController {
     _sockets.add(socket);
     try {
       final coordinator = _coordinator();
-      final gate = await coordinator.join(
+      FylinkPairedSession? pairedSession;
+      await coordinator.join(
         socket: socket,
         requestConsent: requestConsent ?? _requiredConsent(),
+        onPaired: (gate, reader, writer) {
+          pairedSession = FylinkPairedSession(socket: socket, gate: gate, reader: reader, writer: writer, deviceName: device.displayName, platform: device.platform, direction: FylinkConnectionDirection.outgoing, onClosed: _onSessionClosed);
+        },
       );
-      final session = FylinkPairedSession(
-        socket: socket,
-        gate: gate,
-        deviceName: device.displayName,
-        platform: device.platform,
-        direction: FylinkConnectionDirection.outgoing,
-        onClosed: _onSessionClosed,
-      );
+      final session = pairedSession ?? (throw StateError('Pairing callback did not retain the session.'));
       _sessions.add(session);
       _sessionEvents.add(session);
       return session;
@@ -162,9 +165,13 @@ class FylinkNetworkController {
     String peerName = 'Dispositivo cercano';
     String peerPlatform = 'windows';
     try {
-      final gate = await _coordinator().host(
+      FylinkPairedSession? pairedSession;
+      await _coordinator().host(
         socket: socket,
         tcpPort: _server!.port,
+        onPaired: (gate, reader, writer) {
+          pairedSession = FylinkPairedSession(socket: socket, gate: gate, reader: reader, writer: writer, deviceName: peerName, platform: peerPlatform, direction: FylinkConnectionDirection.incoming, onClosed: _onSessionClosed);
+        },
         requestConsent: ({
           required String displayName,
           required String platform,
@@ -181,14 +188,7 @@ class FylinkNetworkController {
           );
         },
       );
-      final session = FylinkPairedSession(
-        socket: socket,
-        gate: gate,
-        deviceName: peerName,
-        platform: peerPlatform,
-        direction: FylinkConnectionDirection.incoming,
-        onClosed: _sockets.remove,
-      );
+      final session = pairedSession ?? (throw StateError('Pairing callback did not retain the session.'));
       _sessions.add(session);
       _sessionEvents.add(session);
     } catch (error) {
