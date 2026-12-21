@@ -62,8 +62,8 @@ jobs:
               kts.write_text(content)
           elif groovy.exists():
               content = groovy.read_text()
-              content = re.sub(r"^\s*compileSdkVersion\\s+.*$", "    compileSdkVersion 36", content, flags=re.M)
-              content = re.sub(r"^\s*minSdkVersion\\s+.*$", "    minSdkVersion 26", content, flags=re.M)
+              content = re.sub(r"^\s*compileSdkVersion\s+.*$", "    compileSdkVersion 36", content, flags=re.M)
+              content = re.sub(r"^\s*minSdkVersion\s+.*$", "    minSdkVersion 26", content, flags=re.M)
               groovy.write_text(content)
           else:
               raise SystemExit("Generated Android Gradle file was not found.")
