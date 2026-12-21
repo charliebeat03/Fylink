@@ -88,11 +88,7 @@ jobs:
           }
           """
               if "FYLINK_COMPILE_SDK_OVERRIDE" not in root_content:
-                  marker = 'subprojects {\\n    project.evaluationDependsOn(":app")\\n}'
-                  if marker in root_content:
-                      root_content = root_content.replace(marker, override + "\\n" + marker, 1)
-                  else:
-                      root_content += "\\n" + override
+                  root_content = override + "\\n" + root_content
                   root_gradle.write_text(root_content)
           PY
       - name: Install Android API 36
