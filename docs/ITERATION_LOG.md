@@ -104,3 +104,10 @@
 - Las sesiones emparejadas se mantienen abiertas y se reflejan en el estado de la interfaz; el gate todavía no transporta archivos porque el motor de transferencia no está implementado.
 - Se corrigió la propiedad de la identidad Windows: detener el transporte ya no elimina el certificado que pertenece a la aplicación.
 - Pendiente: QR, expiración/gestión visual de sesiones, transferencia binaria y pruebas cruzadas Android↔Windows en equipos reales.
+
+## Iteración 22 - contratos de transferencia y validación de metadatos
+- Se añadieron contratos equivalentes Dart/C# para oferta, decisión, preparación, finalización, resultado y cancelación de transferencias.
+- Se validan UUID canónicos, nombres de archivo sin rutas ni caracteres de control, límite UTF-8 de 255 bytes, tamaño no negativo, SHA-256 hexadecimal, MIME acotado y chunks de hasta 256 KiB.
+- Android incorpora pruebas unitarias de round-trip, correspondencia de transferId y rechazo de metadatos inválidos.
+- Windows incluye el nuevo contrato en el proyecto WPF. La compilación CI verificará la integración.
+- No se declara transferencia implementada: todavía faltan el motor streaming y la continuidad del canal después del pairing.

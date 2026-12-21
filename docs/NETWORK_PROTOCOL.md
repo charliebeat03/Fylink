@@ -48,9 +48,11 @@ Cada objeto JSON contiene v=1, type, id UUID canónico minúsculo y body objeto.
 9. Antes de ese estado, solo se permiten mensajes del handshake, error y cierre. Se rechazan chat, transferencias y frames binarios.
 10. En futuras conexiones, la huella fijada debe coincidir exactamente; una huella distinta bloquea la sesión y requiere emparejamiento explícito.
 
-La aprobación mutua y el gate están modelados en componentes Dart/C#, pero aún no están conectados al bucle real de lectura/escritura TLS. El servidor no solicita certificado cliente a nivel TLS; la identidad del cliente se autentica mediante pair_begin y su firma de posesión dentro del canal TLS.
+La aprobación mutua y el gate ya están conectados a coordinadores TLS en Dart/C# y a las interfaces de conexión. El servidor no solicita certificado cliente a nivel TLS; la identidad del cliente se autentica mediante pair_begin y su firma de posesión dentro del canal TLS. La sesión Android todavía necesita conservar su reader/writer al terminar el handshake para iniciar el protocolo de transferencia.
 
 ## Transferencia
+Los validadores de los mensajes de transferencia están implementados en Dart y C#; el motor de E/S, la integración UI y las pruebas end-to-end permanecen pendientes.
+
 1. Emisor envía transfer_offer con ID, nombre, tamaño, SHA-256, MIME informativo y tipo file.
 2. Receptor valida nombre, tamaño, espacio, permisos y duplicados.
 3. Receptor responde transfer_decision.

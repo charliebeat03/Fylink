@@ -11,7 +11,7 @@
 - [x] Corregir verificación RSA Android: SubjectPublicKeyInfo hexadecimal, modulus/exponente y firma RSA-SHA256/PKCS#1.
 - [x] Contrato de metadatos obligatorio en pair_begin.
 - [x] UUID persistente independiente del fingerprint en ambas plataformas, base para detectar rotación de certificados.
-- [ ] Integrar handshake y pinning con sockets TLS reales.
+- [x] Integrar handshake y pinning con sockets TLS reales.
 - [ ] Aprobar icono y completar pantallas Figma.
 
 ## P1: conectividad
@@ -31,6 +31,9 @@
 - [ ] Validar compatibilidad de red en Android 8+ y multicast lock en equipos reales.
 
 ## P2: MVP
+- [ ] Mantener reader/writer de sesión activos después del pairing.
+- [x] Contratos y validadores de mensajes de transferencia en Dart/C#.
+- [ ] Motor streaming con temporales, SHA-256 incremental y rename atómico.
 - [ ] Selector de archivos y recepción con diálogo/SAF.
 - [ ] Emparejar Android y Windows en LAN/hotspot.
 - [ ] Enviar y recibir foto en ambas direcciones.

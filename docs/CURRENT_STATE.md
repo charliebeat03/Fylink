@@ -1,9 +1,9 @@
 # Estado actual
 
-Fecha: 2026-12-10
+Fecha: 2026-12-21
 
 ## Estado
-La rama `foundation/initial-spec` contiene la base documental, visual y de red de Android y Windows. La PR #1 sigue abierta hacia `main`. Todavía no existe una versión funcional de transferencia entre dispositivos y no debe entregarse como lista para pruebas de usuario.
+La rama `foundation/initial-spec` contiene la base documental, visual y de red de Android y Windows. La PR #1 sigue abierta hacia `main`. La transferencia de archivos todavía no está integrada en las interfaces ni validada entre Android y Windows. No entregar builds como versión lista para uso.
 
 ## Implementado
 - Android Flutter: interfaz inicial, codec JSON/binario, identidad RSA persistente, SAS y transporte TCP/TLS.
@@ -18,6 +18,7 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - Windows: validación de hello y pair_begin, binding TLS/hello, fingerprint y firma RSA-SHA256.
 - Windows: UUID persistente de instalación protegido con DPAPI.
 - Windows: PairingApproval y PairingSessionGate equivalentes; el pin solo se persiste tras confirmación local y remota.
+- Android y Windows tienen contratos equivalentes para `transfer_offer`, `transfer_decision`, `transfer_ready`, `transfer_finish`, `transfer_result` y `transfer_cancel`, con validación de IDs, nombres seguros, tamaños, SHA-256 y chunk size.
 - Método de trabajo, cadencia y control de entregables documentados en `WORKING_METHOD.md`.
 - CI 48584120661 sobre commit `8d7f3cef3c51be03bb4fc1b3f312436fce0093a1`: Android analyze, unit tests, APK debug y artifact correctos; build WPF y artifact correctos. Ambos jobs terminaron en success.
 
@@ -32,7 +33,9 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - La prueba loopback automatizada Android↔Android valida el protocolo y TLS en CI; falta la prueba cruzada real Android↔Windows en equipos físicos y automatizarla desde un runner Windows.
 - El workflow configura permisos Android de red local en el manifiesto generado para CI; la misma configuración debe conservarse al generar el proyecto Android localmente.
 - Windows mantiene la identidad DPAPI bajo propiedad de `App`; el transporte ya no la dispone al detener la escucha, evitando invalidar la identidad global.
-- Falta selector de archivos y transferencia real con progreso y SHA-256.
+- Falta integrar un lector/escritor de sesión persistente con el coordinador de pairing; el lector Android actual se cierra al finalizar el handshake y no debe reutilizarse sin corregir ese ciclo de vida.
+- Falta motor de transferencia streaming, recepción temporal, hash incremental, rename atómico, cancelación y progreso.
+- Falta selector de archivos Android/Windows y confirmación de recepción.
 - No se han realizado pruebas cruzadas en dispositivos físicos.
 - No entregar builds ni declarar la app lista para probar hasta completar el flujo Android↔Windows.
 
