@@ -129,3 +129,17 @@
 - La primera CI para el commit d1a6405c confirmó el build WPF, pero el análisis Dart detectó tres accesos nullable al archivo temporal y dos aserciones `!` innecesarias en la prueba. Se corrigieron usando una referencia local no nullable para el archivo abierto y limpiando las aserciones.
 - La corrección requiere una nueva CI antes de cerrar la iteración.
 - Pendiente: conectar los motores a los selectores/diálogos de ambas interfaces y probar la interoperabilidad Android↔Windows.
+## Iteración 25 - integración de transferencia en Android
+- La pantalla Android conserva las sesiones emparejadas y ofrece acciones Enviar y Recibir por sesión.
+- Enviar abre el selector nativo de archivos; recibir solicita consentimiento mostrando nombre, tamaño y MIME, y permite elegir carpeta mediante el selector de directorios del sistema.
+- Se muestra estado y progreso de transferencia. Se limita el flujo de UI a una operación por sesión y un archivo por acción para evitar lecturas concurrentes sobre el mismo stream.
+- La conexión manual por IP/puerto quedó habilitada en Android.
+- Se añadió `file_picker` como dependencia para usar los selectores del sistema sin pedir permisos amplios de almacenamiento.
+
+## Iteración 26 - integración de transferencia en Windows y pruebas adicionales
+- WPF muestra sesiones emparejadas y botones Enviar archivos/Recibir archivo.
+- Enviar abre OpenFileDialog; recibir solicita confirmación y permite escoger carpeta mediante FolderBrowserDialog.
+- Se añadió progreso y estado de transferencia; los controles se bloquean mientras una operación está activa.
+- El motor Windows recibe un selector de destino explícito para guardar el archivo en la carpeta elegida.
+- La prueba TLS loopback Android se amplió para verificar el callback de selección de destino y una transferencia de archivo vacío después de una transferencia de 700 KB, comprobando que la misma sesión permanece sincronizada.
+- La prueba cruzada Android↔Windows, cancelación y pruebas físicas continúan pendientes.

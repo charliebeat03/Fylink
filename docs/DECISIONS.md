@@ -17,3 +17,8 @@
 | D-013 | Identidad visual navy/azul/menta | Borrador | Pendiente de aprobación. |
 | D-014 | Límite de frame de control 1 MiB | Confirmada | Chunk binario 256 KiB. |
 | D-015 | Reanudación fuera del MVP | Confirmada | Diseñar offsets, no implementarlos aún. |
+
+## MVP de transferencia en UI
+- La primera versión permite una operación de transferencia por sesión a la vez y un archivo por acción. El usuario elige explícitamente Enviar o Recibir en el dispositivo correspondiente; esto evita dos lectores compitiendo por el mismo stream TCP.
+- El receptor confirma cada archivo y elige la carpeta de destino antes de que el emisor comience a transmitir.
+- La cancelación no se expone en la UI hasta implementar un intercambio de cancelación que mantenga sincronizados ambos extremos.

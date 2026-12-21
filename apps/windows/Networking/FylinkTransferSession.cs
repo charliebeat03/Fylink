@@ -55,17 +55,22 @@ namespace Fylink.Windows.Networking {
       return new FylinkTransferOutcome(status,sent);
     }
 
-    public async Task<FylinkTransferOutcome> ReceiveFileAsync(string directory,Func<TransferOffer,Task<bool>> approve,Action<long,long> progress,CancellationToken token) {
+    public async Task<FylinkTransferOutcome> ReceiveFileAsync(string directory,Func<TransferOffer,Task<bool>> approve,Action<long,long> progress,CancellationToken token,Func<TransferOffer,Task<string>> chooseDestination=null) {
       EnsurePaired();
       if(approve==null) throw new ArgumentNullException(nameof(approve));
       var offer=FylinkTransferProtocol.ParseOffer(await ReadControl("transfer_offer",token).ConfigureAwait(false));
-      Directory.CreateDirectory(directory);
       if(!await approve(offer).ConfigureAwait(false)) {
         await WriteControl(FylinkTransferProtocol.Decision(offer.TransferId,false,"user_rejected"),token).ConfigureAwait(false);
         return new FylinkTransferOutcome("rejected",0);
       }
-      string target=UniquePath(directory,offer.FileName);
-      string temp=Path.Combine(directory,".fylink-"+Guid.NewGuid().ToString("N")+".part");
+      string outputDirectory=chooseDestination==null ? directory : await chooseDestination(offer).ConfigureAwait(false);
+      if(String.IsNullOrWhiteSpace(outputDirectory)) {
+        await WriteControl(FylinkTransferProtocol.Decision(offer.TransferId,false,"destination_cancelled"),token).ConfigureAwait(false);
+        return new FylinkTransferOutcome("rejected",0);
+      }
+      Directory.CreateDirectory(outputDirectory);
+      string target=UniquePath(outputDirectory,offer.FileName);
+      string temp=Path.Combine(outputDirectory,".fylink-"+Guid.NewGuid().ToString("N")+".part");
       long received=0; uint expectedSequence=0; TransferFinish finishRecord=null;
       try {
         using(var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None,64*1024,true)) {

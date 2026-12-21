@@ -39,10 +39,19 @@
           <TextBox x:Name="HostTextBox" Text="192.168.1.10" Padding="10" Margin="0,10,0,8" Background="#0D1B2C" Foreground="White" BorderBrush="#294057"/>
           <TextBox x:Name="PortTextBox" Text="43821" Padding="10" Background="#0D1B2C" Foreground="White" BorderBrush="#294057"/>
           <Button Content="Conectar por IP" Click="ConnectManual_Click" Margin="0,12,0,0" HorizontalAlignment="Stretch"/>
-          <TextBlock x:Name="SessionText" Text="0 conexiones seguras" Foreground="#91A3B7" Margin="0,20,0,0" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="SessionText" Text="0 conexiones seguras" Foreground="#91A3B7" Margin="0,16,0,8" HorizontalAlignment="Center"/>
+          <TextBlock Text="SESIONES EMPAREJADAS" Foreground="#56E0C0" FontSize="11" FontWeight="Bold" Margin="0,8,0,6"/>
+          <ListBox x:Name="SessionsList" DisplayMemberPath="DisplayName" Height="74" Background="#0D1B2C" Foreground="White" BorderThickness="0" Padding="6"/>
+          <Grid Margin="0,10,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Button x:Name="SendButton" Grid.Column="0" Content="Enviar archivos" Click="SendButton_Click" Margin="0,0,5,0" IsEnabled="False"/>
+            <Button x:Name="ReceiveButton" Grid.Column="1" Content="Recibir archivo" Click="ReceiveButton_Click" Margin="5,0,0,0" IsEnabled="False"/>
+          </Grid>
+          <TextBlock x:Name="TransferStatusText" Text="Sin transferencias activas" Foreground="#91A3B7" Margin="0,12,0,5" TextWrapping="Wrap"/>
+          <ProgressBar x:Name="TransferProgressBar" Height="7" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"/>
         </StackPanel>
       </Border>
     </Grid>
-    <TextBlock Grid.Row="3" Text="Fylink · El emparejamiento seguro está disponible. La transferencia de archivos continúa en desarrollo." Foreground="#65788E" FontSize="11" Margin="0,20,0,0" HorizontalAlignment="Center"/>
+    <TextBlock Grid.Row="3" Text="Fylink · Transferencia local directa con emparejamiento seguro y verificación de integridad." Foreground="#65788E" FontSize="11" Margin="0,20,0,0" HorizontalAlignment="Center"/>
   </Grid>
 </Window>

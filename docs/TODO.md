@@ -34,10 +34,11 @@
 - [x] Mantener reader/writer de sesión activos después del pairing en Android; Windows conserva el stream TLS.
 - [x] Contratos y validadores de mensajes de transferencia en Dart/C#.
 - [x] Motor streaming con temporales, SHA-256, secuencia/offset y publicación tras verificación en Dart/C#.
-- [ ] Selector de archivos y recepción con diálogo/SAF.
-- [ ] Conectar motores de transferencia a UI, progreso y cancelación.
+- [x] Selector de archivos Android/Windows y confirmación de recepción.
+- [x] Conectar motores de transferencia a UI y mostrar progreso básico.
+- [ ] Cancelación segura de transferencias en curso.
 - [ ] Emparejar Android y Windows en LAN/hotspot.
-- [ ] Enviar y recibir foto en ambas direcciones.
+- [ ] Enviar y recibir foto en ambas direcciones entre dispositivos físicos Android↔Windows.
 - [ ] Progreso, cancelación básica y verificación SHA-256.
 - [ ] Pruebas físicas en Wi-Fi y hotspots.
 

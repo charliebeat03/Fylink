@@ -3,7 +3,7 @@
 Fecha: 2026-12-21
 
 ## Estado
-La rama `foundation/initial-spec` contiene la base documental, visual y de red de Android y Windows. La PR #1 sigue abierta hacia `main`. La transferencia de archivos todavía no está integrada en las interfaces ni validada entre Android y Windows. No entregar builds como versión lista para uso.
+La rama `foundation/initial-spec` contiene la base documental, visual y de red de Android y Windows. La PR #1 sigue abierta hacia `main`. La transferencia ya está conectada a controles básicos de Android y Windows: selección de archivo, recepción bajo consentimiento, elección de carpeta y progreso. La interoperabilidad Android↔Windows todavía no está probada en equipos reales. No entregar builds como versión lista para uso.
 
 ## Implementado
 - Android Flutter: interfaz inicial, codec JSON/binario, identidad RSA persistente, SAS y transporte TCP/TLS.
@@ -19,9 +19,9 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - Windows: UUID persistente de instalación protegido con DPAPI.
 - Windows: PairingApproval y PairingSessionGate equivalentes; el pin solo se persiste tras confirmación local y remota.
 - Android y Windows tienen contratos equivalentes para `transfer_offer`, `transfer_decision`, `transfer_ready`, `transfer_finish`, `transfer_result` y `transfer_cancel`, con validación de IDs, nombres seguros, tamaños, SHA-256 y chunk size.
-- Android y Windows incorporan un motor de transferencia por streaming: oferta/aceptación, chunks binarios acotados, secuencia/offset contiguos, hash SHA-256, archivo temporal y publicación final solo tras verificación. Android incluye una prueba TLS loopback que envía 700 KB y compara los bytes recibidos.
+- Android y Windows incorporan un motor de transferencia por streaming: oferta/aceptación, chunks binarios acotados, secuencia/offset contiguos, hash SHA-256, archivo temporal y publicación final solo tras verificación. Android incluye una prueba TLS loopback que envía 700 KB, prueba el selector de destino y verifica un archivo vacío.
 - Método de trabajo, cadencia y control de entregables documentados en `WORKING_METHOD.md`.
-- CI 48584120661 sobre commit `8d7f3cef3c51be03bb4fc1b3f312436fce0093a1`: Android analyze, unit tests, APK debug y artifact correctos; build WPF y artifact correctos. Ambos jobs terminaron en success.
+- CI 50833498495 sobre commit `dad46ef0a23e3bd5559b887f079500a5d894dd9d`: Android analyze, unit tests, APK debug y artifact correctos; build WPF y artifact correctos. Ambos jobs terminaron en success.
 
 ## Límites y pendientes
 - Los coordinadores de pairing host/joiner implementan el intercambio `hello/pair_begin/pair_confirm/pair_result` sobre TLS en Dart y C#. Android entrega el mismo reader/writer al objeto de sesión después de verificar `pair_result`, sin cancelar la suscripción TCP.
@@ -30,14 +30,14 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - La política de pins se aplica desde los coordinadores y los sockets se cierran ante errores de handshake.
 - Android: la pantalla ya inicia/detiene la búsqueda, muestra equipos detectados y abre el diálogo SAS antes de emparejar.
 - Windows WPF: la pantalla ya inicia/detiene discovery y listener TLS, muestra dispositivos, permite conexión seleccionada o manual por IP/puerto y solicita confirmación SAS mediante diálogo.
-- Falta QR en ambas interfaces y la integración del canal de transferencia de archivos.
+- Falta QR en ambas interfaces. La transferencia ya está integrada en el flujo de UI, pero todavía requiere validación cruzada Android↔Windows.
 - La prueba loopback automatizada Android↔Android valida el protocolo y TLS en CI; falta la prueba cruzada real Android↔Windows en equipos físicos y automatizarla desde un runner Windows.
 - El workflow configura permisos Android de red local en el manifiesto generado para CI; la misma configuración debe conservarse al generar el proyecto Android localmente.
 - Windows mantiene la identidad DPAPI bajo propiedad de `App`; el transporte ya no la dispone al detener la escucha, evitando invalidar la identidad global.
 - El canal Android ya conserva reader/writer después del pairing y el test loopback verifica un ping/pong posterior al handshake. Windows conserva el stream TLS directamente.
-- Falta conectar el motor de transferencia a las pantallas: selector de archivos, consentimiento visual de recepción, progreso y cancelación.
+- La UI permite una transferencia por operación y por sesión: se pulsa Enviar o Recibir en ambos extremos; el receptor confirma el archivo y selecciona su carpeta de destino. No se ejecutan transferencias simultáneas en una misma sesión.
+- La UI muestra progreso básico. La cancelación cooperativa de una transferencia en curso aún está pendiente.
 - Falta una prueba automatizada equivalente del motor C# y una prueba cruzada Android↔Windows.
-- Falta selector de archivos Android/Windows y confirmación de recepción.
 - No se han realizado pruebas cruzadas en dispositivos físicos.
 - No entregar builds ni declarar la app lista para probar hasta completar el flujo Android↔Windows.
 

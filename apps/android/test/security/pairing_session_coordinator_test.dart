@@ -137,6 +137,7 @@ void main() {
         final joinTransfer = FylinkTransferSession(socket: joinSocket, reader: joinReader!, writer: joinWriter!, gate: gates[1]);
         final receive = hostTransfer.receiveFile(
           destination: Directory('${tempRoot.path}/received'),
+          chooseDestination: (_) async => Directory('${tempRoot.path}/picked'),
           approve: (offer) async => offer.fileName == 'sample.bin' && offer.size == payload.length,
         );
         final send = joinTransfer.sendFile(source);
@@ -145,6 +146,19 @@ void main() {
         expect(outcomes[1].status, 'completed');
         expect(outcomes[0].bytesTransferred, payload.length);
         expect(await File(outcomes[0].filePath!).readAsBytes(), payload);
+        expect(outcomes[0].filePath, contains('/picked/'));
+
+        final emptySource = File('${tempRoot.path}/empty.dat');
+        await emptySource.writeAsBytes(const <int>[], flush: true);
+        final receiveEmpty = hostTransfer.receiveFile(
+          destination: Directory('${tempRoot.path}/received'),
+          approve: (offer) async => offer.fileName == 'empty.dat' && offer.size == 0,
+        );
+        final sendEmpty = joinTransfer.sendFile(emptySource);
+        final emptyOutcomes = await Future.wait([receiveEmpty, sendEmpty]);
+        expect(emptyOutcomes[0].status, 'completed');
+        expect(emptyOutcomes[0].bytesTransferred, 0);
+        expect(await File(emptyOutcomes[0].filePath!).length(), 0);
       } finally {
         await tempRoot.delete(recursive: true);
       }

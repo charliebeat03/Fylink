@@ -55,16 +55,22 @@ class FylinkTransferSession {
     return FylinkTransferOutcome(status: status, bytesTransferred: sent);
   }
 
-  Future<FylinkTransferOutcome> receiveFile({required Directory destination, required FylinkReceiveApproval approve, FylinkTransferProgress? onProgress}) async {
+  Future<FylinkTransferOutcome> receiveFile({required Directory destination, Future<Directory?> Function(TransferOffer offer)? chooseDestination, required FylinkReceiveApproval approve, FylinkTransferProgress? onProgress}) async {
     _ensurePaired();
     final offer = FylinkTransferProtocol.parseOffer(await _readJson('transfer_offer'));
-    if (!await destination.exists()) await destination.create(recursive: true);
     if (!await approve(offer)) {
       writer.writeJson(FylinkTransferProtocol.decision(transferId: offer.transferId, accepted: false, reason: 'user_rejected'));
       return const FylinkTransferOutcome(status: 'rejected', bytesTransferred: 0);
     }
-    final target = await _uniqueDestination(destination, offer.fileName);
-    final temporary = File('${destination.path}${Platform.pathSeparator}.fylink-${_uuid()}.part');
+    final selectedDestination = await chooseDestination?.call(offer);
+    if (chooseDestination != null && selectedDestination == null) {
+      writer.writeJson(FylinkTransferProtocol.decision(transferId: offer.transferId, accepted: false, reason: 'destination_cancelled'));
+      return const FylinkTransferOutcome(status: 'rejected', bytesTransferred: 0);
+    }
+    final outputDirectory = selectedDestination ?? destination;
+    if (!await outputDirectory.exists()) await outputDirectory.create(recursive: true);
+    final target = await _uniqueDestination(outputDirectory, offer.fileName);
+    final temporary = File('${outputDirectory.path}${Platform.pathSeparator}.fylink-${_uuid()}.part');
     RandomAccessFile? output;
     var received = 0, sequence = 0;
     try {

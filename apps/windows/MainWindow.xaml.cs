@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Microsoft.Win32;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
@@ -17,7 +18,8 @@ namespace Fylink.Windows {
     private readonly PeerPinStore pins = new PeerPinStore();
     private readonly ObservableCollection<FylinkDiscoveredDevice> devices = new ObservableCollection<FylinkDiscoveredDevice>();
     private readonly Dictionary<string, DateTime> lastSeen = new Dictionary<string, DateTime>(StringComparer.Ordinal);
-    private readonly List<System.IO.Stream> sessions = new List<System.IO.Stream>();
+    private readonly List<ActiveSession> sessions = new List<ActiveSession>();
+    private bool transferBusy;
     private FylinkTlsTransport transport;
     private FylinkDiscovery discovery;
     private PairingSessionCoordinator pairing;
@@ -105,8 +107,7 @@ namespace Fylink.Windows {
         PairingSessionGate gate = await pairing.HostAsync(stream, FylinkTlsTransport.DefaultPort,
           (peer, sas, known) => AskConsentAsync(peer, sas, known), token).ConfigureAwait(false);
         await Dispatcher.InvokeAsync(() => {
-          sessions.Add(stream);
-          SessionText.Text = sessions.Count + " conexiones seguras";
+          AddSession(stream, gate, "Dispositivo entrante");
           StatusText.Text = "Conexión segura establecida con un dispositivo.";
         });
       } catch (Exception ex) {
@@ -150,15 +151,96 @@ namespace Fylink.Windows {
         };
         stream = await FylinkTlsTransport.ConnectAsync(host, port, validate, lifetime.Token);
         if (peerCertificateDer == null) throw new InvalidOperationException("El certificado TLS remoto no está disponible.");
-        await pairing.JoinAsync(stream, peerCertificateDer, (peer, sas, known) => AskConsentAsync(peer, sas, known), lifetime.Token);
-        sessions.Add(stream);
-        SessionText.Text = sessions.Count + " conexiones seguras";
+        PairingSessionGate gate = await pairing.JoinAsync(stream, peerCertificateDer, (peer, sas, known) => AskConsentAsync(peer, sas, known), lifetime.Token);
+        AddSession(stream, gate, label);
         StatusText.Text = "Conexión segura establecida con " + label + ".";
       } catch (Exception ex) {
         if (stream != null) stream.Dispose();
         StatusText.Text = "No se pudo conectar con " + label + ".";
         MessageBox.Show(this, ex.Message, "Fylink", MessageBoxButton.OK, MessageBoxImage.Warning);
       }
+    }
+
+    private void AddSession(System.IO.Stream stream, PairingSessionGate gate, string name) {
+      var session = new ActiveSession(name, stream, gate);
+      sessions.Add(session);
+      SessionsList.Items.Add(session);
+      SessionsList.SelectedItem = session;
+      SessionText.Text = sessions.Count + " conexiones seguras";
+      SendButton.IsEnabled = true;
+      ReceiveButton.IsEnabled = true;
+    }
+
+    private async void SendButton_Click(object sender, RoutedEventArgs e) {
+      var session = SessionsList.SelectedItem as ActiveSession;
+      if (session == null || transferBusy) return;
+      var picker = new OpenFileDialog { Title = "Selecciona los archivos que deseas enviar", Multiselect = true, CheckFileExists = true };
+      if (picker.ShowDialog(this) != true) return;
+      SetTransferBusy(true, "Preparando archivos…");
+      try {
+        foreach (string path in picker.FileNames) {
+          var info = new System.IO.FileInfo(path);
+          var outcome = await session.Transfer.SendFileAsync(path, (sent, total) => Dispatcher.InvokeAsync(() => {
+            TransferProgressBar.Visibility = Visibility.Visible;
+            TransferProgressBar.Value = total == 0 ? 100 : sent * 100.0 / total;
+            TransferStatusText.Text = "Enviando " + info.Name + " · " + FormatBytes(sent) + " / " + FormatBytes(total);
+          }).Task, lifetime != null ? lifetime.Token : CancellationToken.None);
+          if (outcome.Status != "completed") throw new InvalidOperationException("La transferencia terminó con estado: " + outcome.Status);
+        }
+        TransferStatusText.Text = "Envío completado correctamente.";
+        TransferProgressBar.Value = 100;
+      } catch (Exception ex) {
+        TransferStatusText.Text = "Error al enviar: " + ex.Message;
+        MessageBox.Show(this, ex.Message, "Fylink", MessageBoxButton.OK, MessageBoxImage.Warning);
+      } finally { SetTransferBusy(false, TransferStatusText.Text); }
+    }
+
+    private async void ReceiveButton_Click(object sender, RoutedEventArgs e) {
+      var session = SessionsList.SelectedItem as ActiveSession;
+      if (session == null || transferBusy) return;
+      string destination = null;
+      Func<TransferOffer, Task<bool>> approve = offer => Dispatcher.InvokeAsync(() => {
+        string details = "Archivo: " + offer.FileName + "\\nTamaño: " + FormatBytes(offer.Size) + "\\nTipo: " + offer.MimeType + "\\n\\n¿Deseas recibirlo?";
+        if (MessageBox.Show(this, details, "Archivo entrante", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return false;
+        using (var folder = new System.Windows.Forms.FolderBrowserDialog { Description = "Selecciona dónde guardar " + offer.FileName, ShowNewFolderButton = true }) {
+          if (folder.ShowDialog() != System.Windows.Forms.DialogResult.OK) return false;
+          destination = folder.SelectedPath;
+          return true;
+        }
+      }).Task;
+      SetTransferBusy(true, "Esperando un archivo entrante…");
+      try {
+        var outcome = await session.Transfer.ReceiveFileAsync(
+          Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+          approve,
+          (received, total) => Dispatcher.InvokeAsync(() => {
+            TransferProgressBar.Visibility = Visibility.Visible;
+            TransferProgressBar.Value = total == 0 ? 100 : received * 100.0 / total;
+            TransferStatusText.Text = "Recibiendo · " + FormatBytes(received) + " / " + FormatBytes(total);
+          }).Task,
+          lifetime != null ? lifetime.Token : CancellationToken.None,
+          offer => Task.FromResult(destination));
+        if (outcome.Status == "completed") TransferStatusText.Text = "Archivo guardado en: " + outcome.FilePath;
+        else TransferStatusText.Text = "Recepción: " + outcome.Status;
+      } catch (Exception ex) {
+        TransferStatusText.Text = "Error al recibir: " + ex.Message;
+        MessageBox.Show(this, ex.Message, "Fylink", MessageBoxButton.OK, MessageBoxImage.Warning);
+      } finally { SetTransferBusy(false, TransferStatusText.Text); }
+    }
+
+    private void SetTransferBusy(bool busy, string status) {
+      transferBusy = busy;
+      SendButton.IsEnabled = !busy && sessions.Count > 0;
+      ReceiveButton.IsEnabled = !busy && sessions.Count > 0;
+      TransferStatusText.Text = status;
+      if (!busy) TransferProgressBar.Visibility = Visibility.Collapsed;
+    }
+
+    private static string FormatBytes(long value) {
+      if (value < 1024) return value + " B";
+      if (value < 1024 * 1024) return (value / 1024.0).ToString("0.0") + " KB";
+      if (value < 1024L * 1024 * 1024) return (value / (1024.0 * 1024)).ToString("0.00") + " MB";
+      return (value / (1024.0 * 1024 * 1024)).ToString("0.00") + " GB";
     }
 
     private async Task<bool> AskConsentAsync(PairingPeerInfo peer, string sas, bool knownPeer) {
@@ -191,9 +273,12 @@ namespace Fylink.Windows {
       transport?.Dispose();
       transport = null;
       foreach (var session in sessions.ToList()) {
-        try { session.Dispose(); } catch { }
+        try { session.Stream.Dispose(); } catch { }
       }
       sessions.Clear();
+      SessionsList.Items.Clear();
+      SendButton.IsEnabled = false;
+      ReceiveButton.IsEnabled = false;
       lastSeen.Clear();
       devices.Clear();
       SessionText.Text = "0 conexiones seguras";
@@ -206,6 +291,17 @@ namespace Fylink.Windows {
       StopNetwork();
       lifetime?.Dispose();
       lifetime = null;
+    }
+    private sealed class ActiveSession {
+      public ActiveSession(string name, System.IO.Stream stream, PairingSessionGate gate) {
+        DisplayName = name;
+        Stream = stream;
+        Transfer = new FylinkTransferSession(stream, gate);
+      }
+      public string DisplayName { get; private set; }
+      public System.IO.Stream Stream { get; private set; }
+      public FylinkTransferSession Transfer { get; private set; }
+      public override string ToString() { return DisplayName; }
     }
   }
 }

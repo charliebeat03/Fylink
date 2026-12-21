@@ -3,9 +3,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 
 import 'src/network/fylink_discovery.dart';
 import 'src/network/fylink_network_controller.dart';
+import 'src/network/fylink_transfer_protocol.dart';
 import 'src/security/device_identity.dart';
 import 'src/security/peer_pin_store.dart';
 
@@ -14,6 +16,73 @@ void main() => runApp(const FylinkApp());
 class FylinkApp extends StatelessWidget {
   const FylinkApp({super.key});
 
+  Future<void> _connectManual() async {
+    final host = _manualHostController.text.trim();
+    final port = int.tryParse(_manualPortController.text.trim());
+    final address = InternetAddress.tryParse(host);
+    if (address == null || port == null || port < 1 || port > 65535) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Introduce una dirección IP y un puerto válidos.')));
+      return;
+    }
+    final device = FylinkDiscoveredDevice(deviceId: '00000000-0000-4000-8000-000000000001', displayName: host, platform: 'windows', address: address, tcpPort: port);
+    await _connect(device);
+  }
+
+  Future<bool> _requestIncomingFileConsent(TransferOffer offer) async {
+    if (!mounted) return false;
+    return await showDialog<bool>(context: context, barrierDismissible: false, builder: (dialogContext) => AlertDialog(
+      title: const Text('Archivo entrante'),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(offer.fileName, style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        Text('${(offer.size / 1024 / 1024).toStringAsFixed(2)} MB · ${offer.mimeType}'),
+        const SizedBox(height: 12),
+        const Text('¿Deseas recibir este archivo en tu dispositivo?'),
+      ]),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Rechazar')), FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Aceptar'))],
+    )) ?? false;
+  }
+
+  Future<void> _sendFiles(FylinkPairedSession session) async {
+    if (_busySessions.contains(session)) return;
+    final selection = await FilePicker.platform.pickFiles(allowMultiple: false, withData: false);
+    if (selection == null || selection.files.isEmpty) return;
+    final files = selection.files.where((file) => file.path != null).toList();
+    if (files.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo acceder a los archivos seleccionados.'))); return; }
+    setState(() { _busySessions.add(session); _transferProgress = 0; _transferStatus = 'Preparando envío…'; });
+    try {
+      for (final picked in files) {
+        final outcome = await session.transfer.sendFile(File(picked.path!), onProgress: (sent, total) {
+          if (!mounted) return;
+          setState(() { _transferProgress = total == 0 ? 1 : sent / total; _transferStatus = 'Enviando ${picked.name}: ${(sent / 1048576).toStringAsFixed(2)} / ${(total / 1048576).toStringAsFixed(2)} MB'; });
+        });
+        if (outcome.status != 'completed') throw StateError('La transferencia terminó con estado: ${outcome.status}');
+      }
+      if (mounted) setState(() { _transferProgress = 1; _transferStatus = 'Envío completado'; });
+    } catch (error) { if (mounted) setState(() => _transferStatus = 'Error al enviar: $error'); }
+    finally { if (mounted) setState(() => _busySessions.remove(session)); }
+  }
+
+  Future<void> _receiveFile(FylinkPairedSession session) async {
+    if (_busySessions.contains(session)) return;
+    setState(() { _busySessions.add(session); _transferProgress = null; _transferStatus = 'Esperando un archivo…'; });
+    try {
+      final outcome = await session.transfer.receiveFile(
+        destination: Directory.systemTemp,
+        approve: _requestIncomingFileConsent,
+        chooseDestination: (offer) async {
+          final path = await FilePicker.platform.getDirectoryPath(dialogTitle: 'Selecciona dónde guardar ${offer.fileName}');
+          return path == null ? null : Directory(path);
+        },
+        onProgress: (received, total) {
+          if (!mounted) return;
+          setState(() { _transferProgress = total == 0 ? 1 : received / total; _transferStatus = 'Recibiendo: ${(received / 1048576).toStringAsFixed(2)} / ${(total / 1048576).toStringAsFixed(2)} MB'; });
+        },
+      );
+      if (mounted) setState(() { _transferProgress = outcome.status == 'completed' ? 1 : null; _transferStatus = outcome.status == 'completed' ? 'Archivo guardado: ${outcome.filePath}' : 'Recepción: ${outcome.status}'; });
+    } catch (error) { if (mounted) setState(() => _transferStatus = 'Error al recibir: $error'); }
+    finally { if (mounted) setState(() => _busySessions.remove(session)); }
+  }
   @override
   Widget build(BuildContext context) {
     const navy = Color(0xFF081321);
@@ -49,7 +118,13 @@ class _DevicesPageState extends State<DevicesPage> {
   StreamSubscription<dynamic>? _sessionsSubscription;
   StreamSubscription<Object>? _errorsSubscription;
   List<FylinkDiscoveredDevice> _devices = const [];
-  int _pairedCount = 0;
+  final List<FylinkPairedSession> _pairedSessions = [];
+  final Set<FylinkPairedSession> _busySessions = {};
+  final TextEditingController _manualHostController = TextEditingController();
+  final TextEditingController _manualPortController = TextEditingController(text: '43821');
+  String _transferStatus = 'Aún no hay transferencias';
+  double? _transferProgress;
+  int get _pairedCount => _pairedSessions.length;
   bool _starting = false;
   bool _running = false;
   String _status = 'Listo para buscar equipos cercanos';
@@ -60,17 +135,22 @@ class _DevicesPageState extends State<DevicesPage> {
     unawaited(_sessionsSubscription?.cancel());
     unawaited(_errorsSubscription?.cancel());
     unawaited(_network?.dispose());
+    _manualHostController.dispose();
+    _manualPortController.dispose();
     super.dispose();
   }
 
   Future<void> _toggleDiscovery() async {
     if (_starting) return;
     if (_running) {
-      await _network?.stop();
+      await _network?.dispose();
+      _network = null;
       if (mounted) {
         setState(() {
           _running = false;
           _devices = const [];
+          _pairedSessions.clear();
+          _busySessions.clear();
           _status = 'Búsqueda detenida';
         });
       }
@@ -95,14 +175,14 @@ class _DevicesPageState extends State<DevicesPage> {
       _devicesSubscription = controller.devices.listen((devices) {
         if (mounted) setState(() => _devices = devices);
       });
-      _sessionsSubscription = controller.pairedSessions.listen((_) {
+      _sessionsSubscription = controller.pairedSessions.listen((session) {
         if (!mounted) return;
         setState(() {
-          _pairedCount++;
+          _pairedSessions.add(session);
           _status = 'Dispositivo conectado';
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Conexión segura establecida.')),
+          const SnackBar(content: Text('Conexión segura establecida. Ya puedes enviar o recibir archivos.')),
         );
       });
       _errorsSubscription = controller.errors.listen((error) {
@@ -263,7 +343,13 @@ class _DevicesPageState extends State<DevicesPage> {
               ),
             ),
             const SizedBox(height: 18),
-            OutlinedButton.icon(onPressed: null, icon: const Icon(Icons.qr_code_scanner_rounded), label: const Text('Conectar mediante código o IP')),
+            Row(children: [
+              Expanded(child: TextField(controller: _manualHostController, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'IP del otro equipo', hintText: '192.168.1.10'))),
+              const SizedBox(width: 10),
+              SizedBox(width: 88, child: TextField(controller: _manualPortController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Puerto'))),
+              const SizedBox(width: 8),
+              IconButton.filled(onPressed: _running ? _connectManual : null, icon: const Icon(Icons.link), tooltip: 'Conectar por IP'),
+            ]),
             const SizedBox(height: 22),
             Row(children: [
               const Text('Transferencias', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
@@ -271,9 +357,31 @@ class _DevicesPageState extends State<DevicesPage> {
               Text('$_pairedCount conectadas', style: TextStyle(color: Colors.white.withValues(alpha: .55), fontSize: 12)),
             ]),
             const SizedBox(height: 10),
-            Card(child: ListTile(leading: const CircleAvatar(backgroundColor: Color(0xFF20364C), child: Icon(Icons.swap_horiz_rounded, color: mint)), title: Text(_pairedCount == 0 ? 'Todo en calma' : 'Conexión segura activa'), subtitle: Text(_pairedCount == 0 ? 'Tus envíos y archivos recibidos aparecerán aquí.' : 'El emparejamiento terminó. La transferencia de archivos se habilitará en la siguiente etapa.', style: TextStyle(color: Colors.white.withValues(alpha: .6))))),
+            if (_pairedSessions.isEmpty)
+              Card(child: ListTile(leading: const CircleAvatar(backgroundColor: Color(0xFF20364C), child: Icon(Icons.swap_horiz_rounded, color: mint)), title: const Text('Sin conexiones activas'), subtitle: Text('Empareja otro equipo para comenzar a transferir.', style: TextStyle(color: Colors.white.withValues(alpha: .6)))))
+            else
+              ..._pairedSessions.map((session) {
+                final busy = _busySessions.contains(session);
+                return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [const Icon(Icons.verified_user_rounded, color: mint), const SizedBox(width: 8), Expanded(child: Text(session.deviceName, style: const TextStyle(fontWeight: FontWeight.w700))), const Text('SEGURO', style: TextStyle(color: mint, fontSize: 10, fontWeight: FontWeight.w800))]),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(child: FilledButton.icon(onPressed: busy ? null : () => _sendFiles(session), icon: const Icon(Icons.upload_rounded), label: const Text('Enviar'))),
+                    const SizedBox(width: 10),
+                    Expanded(child: OutlinedButton.icon(onPressed: busy ? null : () => _receiveFile(session), icon: const Icon(Icons.download_rounded), label: const Text('Recibir'))),
+                  ]),
+                  if (busy) const Padding(padding: EdgeInsets.only(top: 10), child: LinearProgressIndicator()),
+                ])));
+              }),
+            const SizedBox(height: 12),
+            Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Actividad', style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              Text(_transferStatus, style: TextStyle(color: Colors.white.withValues(alpha: .7), fontSize: 12)),
+              if (_transferProgress != null) ...[const SizedBox(height: 8), LinearProgressIndicator(value: _transferProgress)],
+            ]))),
             const SizedBox(height: 18),
-            Text('La búsqueda y el emparejamiento seguro ya están conectados. La transferencia de archivos aún está en desarrollo.', style: TextStyle(color: Colors.white.withValues(alpha: .42), fontSize: 11), textAlign: TextAlign.center),
+            Text('Los archivos viajan directamente por la conexión local y se verifican antes de guardarse.', style: TextStyle(color: Colors.white.withValues(alpha: .42), fontSize: 11), textAlign: TextAlign.center),
           ],
         ),
       ),

@@ -48,13 +48,13 @@ Cada objeto JSON contiene v=1, type, id UUID canónico minúsculo y body objeto.
 9. Antes de ese estado, solo se permiten mensajes del handshake, error y cierre. Se rechazan chat, transferencias y frames binarios.
 10. En futuras conexiones, la huella fijada debe coincidir exactamente; una huella distinta bloquea la sesión y requiere emparejamiento explícito.
 
-La aprobación mutua y el gate ya están conectados a coordinadores TLS en Dart/C# y a las interfaces de conexión. El servidor no solicita certificado cliente a nivel TLS; la identidad del cliente se autentica mediante pair_begin y su firma de posesión dentro del canal TLS. La sesión Android todavía necesita conservar su reader/writer al terminar el handshake para iniciar el protocolo de transferencia.
+La aprobación mutua y el gate ya están conectados a coordinadores TLS en Dart/C# y a las interfaces de conexión. El servidor no solicita certificado cliente a nivel TLS; la identidad del cliente se autentica mediante pair_begin y su firma de posesión dentro del canal TLS. Las sesiones conservan el reader/writer Android y el stream TLS Windows para iniciar el protocolo de transferencia tras el handshake.
 
 ## Transferencia
-Los validadores y motores streaming están implementados en Dart y C#. Android cuenta con una prueba TLS loopback de envío/recepción; la integración UI y la prueba cruzada Android↔Windows permanecen pendientes.
+Los validadores y motores streaming están implementados en Dart y C#. Android y Windows ya exponen selección de archivo, recepción bajo consentimiento, carpeta de destino y progreso. Android cuenta con una prueba TLS loopback de envío/recepción, incluyendo archivo vacío. La prueba cruzada Android↔Windows y la cancelación segura siguen pendientes.
 
 1. Emisor envía transfer_offer con ID, nombre, tamaño, SHA-256, MIME informativo y tipo file.
-2. Receptor valida nombre, tamaño, espacio, permisos y duplicados.
+2. Receptor valida nombre, tamaño y duplicados, solicita consentimiento y selecciona el directorio de destino. El MVP no sobrescribe nombres existentes.
 3. Receptor responde transfer_decision.
 4. Si acepta, responde transfer_ready.
 5. Emisor transmite frames binarios consecutivos de hasta 256 KiB; sequence y offset deben ser contiguos.
@@ -67,7 +67,7 @@ Payload tipo 0x02: transferId 16 bytes UUID orden de red, sequence uint32 big-en
 ## Discovery UDP
 Magic ASCII FYLINK1\n seguido de JSON UTF-8 con deviceId, displayName, platform, tcpPort, protocolMin, protocolMax y nonce aleatorio. Máximo 1200 bytes. No incluir claves privadas, mensajes ni nombres de archivos. El anuncio solo descubre candidatos.
 
-QR/código e IP:puerto son fallbacks previstos si broadcast no funciona.
+IP:puerto manual está integrado en ambas interfaces como fallback si broadcast no funciona. QR/código sigue pendiente.
 
 ## Versionado
 - v=1 en cada mensaje.
