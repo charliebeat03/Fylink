@@ -16,73 +16,6 @@ void main() => runApp(const FylinkApp());
 class FylinkApp extends StatelessWidget {
   const FylinkApp({super.key});
 
-  Future<void> _connectManual() async {
-    final host = _manualHostController.text.trim();
-    final port = int.tryParse(_manualPortController.text.trim());
-    final address = InternetAddress.tryParse(host);
-    if (address == null || port == null || port < 1 || port > 65535) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Introduce una dirección IP y un puerto válidos.')));
-      return;
-    }
-    final device = FylinkDiscoveredDevice(deviceId: '00000000-0000-4000-8000-000000000001', displayName: host, platform: 'windows', address: address, tcpPort: port);
-    await _connect(device);
-  }
-
-  Future<bool> _requestIncomingFileConsent(TransferOffer offer) async {
-    if (!mounted) return false;
-    return await showDialog<bool>(context: context, barrierDismissible: false, builder: (dialogContext) => AlertDialog(
-      title: const Text('Archivo entrante'),
-      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(offer.fileName, style: const TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        Text('${(offer.size / 1024 / 1024).toStringAsFixed(2)} MB · ${offer.mimeType}'),
-        const SizedBox(height: 12),
-        const Text('¿Deseas recibir este archivo en tu dispositivo?'),
-      ]),
-      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Rechazar')), FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Aceptar'))],
-    )) ?? false;
-  }
-
-  Future<void> _sendFiles(FylinkPairedSession session) async {
-    if (_busySessions.contains(session)) return;
-    final selection = await FilePicker.platform.pickFiles(allowMultiple: false, withData: false);
-    if (selection == null || selection.files.isEmpty) return;
-    final files = selection.files.where((file) => file.path != null).toList();
-    if (files.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo acceder a los archivos seleccionados.'))); return; }
-    setState(() { _busySessions.add(session); _transferProgress = 0; _transferStatus = 'Preparando envío…'; });
-    try {
-      for (final picked in files) {
-        final outcome = await session.transfer.sendFile(File(picked.path!), onProgress: (sent, total) {
-          if (!mounted) return;
-          setState(() { _transferProgress = total == 0 ? 1 : sent / total; _transferStatus = 'Enviando ${picked.name}: ${(sent / 1048576).toStringAsFixed(2)} / ${(total / 1048576).toStringAsFixed(2)} MB'; });
-        });
-        if (outcome.status != 'completed') throw StateError('La transferencia terminó con estado: ${outcome.status}');
-      }
-      if (mounted) setState(() { _transferProgress = 1; _transferStatus = 'Envío completado'; });
-    } catch (error) { if (mounted) setState(() => _transferStatus = 'Error al enviar: $error'); }
-    finally { if (mounted) setState(() => _busySessions.remove(session)); }
-  }
-
-  Future<void> _receiveFile(FylinkPairedSession session) async {
-    if (_busySessions.contains(session)) return;
-    setState(() { _busySessions.add(session); _transferProgress = null; _transferStatus = 'Esperando un archivo…'; });
-    try {
-      final outcome = await session.transfer.receiveFile(
-        destination: Directory.systemTemp,
-        approve: _requestIncomingFileConsent,
-        chooseDestination: (offer) async {
-          final path = await FilePicker.platform.getDirectoryPath(dialogTitle: 'Selecciona dónde guardar ${offer.fileName}');
-          return path == null ? null : Directory(path);
-        },
-        onProgress: (received, total) {
-          if (!mounted) return;
-          setState(() { _transferProgress = total == 0 ? 1 : received / total; _transferStatus = 'Recibiendo: ${(received / 1048576).toStringAsFixed(2)} / ${(total / 1048576).toStringAsFixed(2)} MB'; });
-        },
-      );
-      if (mounted) setState(() { _transferProgress = outcome.status == 'completed' ? 1 : null; _transferStatus = outcome.status == 'completed' ? 'Archivo guardado: ${outcome.filePath}' : 'Recepción: ${outcome.status}'; });
-    } catch (error) { if (mounted) setState(() => _transferStatus = 'Error al recibir: $error'); }
-    finally { if (mounted) setState(() => _busySessions.remove(session)); }
-  }
   @override
   Widget build(BuildContext context) {
     const navy = Color(0xFF081321);
@@ -266,6 +199,73 @@ class _DevicesPageState extends State<DevicesPage> {
     }
   }
 
+  Future<void> _connectManual() async {
+    final host = _manualHostController.text.trim();
+    final port = int.tryParse(_manualPortController.text.trim());
+    final address = InternetAddress.tryParse(host);
+    if (address == null || port == null || port < 1 || port > 65535) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Introduce una dirección IP y un puerto válidos.')));
+      return;
+    }
+    final device = FylinkDiscoveredDevice(deviceId: '00000000-0000-4000-8000-000000000001', displayName: host, platform: 'windows', address: address, tcpPort: port);
+    await _connect(device);
+  }
+
+  Future<bool> _requestIncomingFileConsent(TransferOffer offer) async {
+    if (!mounted) return false;
+    return await showDialog<bool>(context: context, barrierDismissible: false, builder: (dialogContext) => AlertDialog(
+      title: const Text('Archivo entrante'),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(offer.fileName, style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        Text('${(offer.size / 1024 / 1024).toStringAsFixed(2)} MB · ${offer.mimeType}'),
+        const SizedBox(height: 12),
+        const Text('¿Deseas recibir este archivo en tu dispositivo?'),
+      ]),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Rechazar')), FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Aceptar'))],
+    )) ?? false;
+  }
+
+  Future<void> _sendFiles(FylinkPairedSession session) async {
+    if (_busySessions.contains(session)) return;
+    final selection = await FilePicker.platform.pickFiles(allowMultiple: false, withData: false);
+    if (selection == null || selection.files.isEmpty) return;
+    final files = selection.files.where((file) => file.path != null).toList();
+    if (files.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo acceder a los archivos seleccionados.'))); return; }
+    setState(() { _busySessions.add(session); _transferProgress = 0; _transferStatus = 'Preparando envío…'; });
+    try {
+      for (final picked in files) {
+        final outcome = await session.transfer.sendFile(File(picked.path!), onProgress: (sent, total) {
+          if (!mounted) return;
+          setState(() { _transferProgress = total == 0 ? 1 : sent / total; _transferStatus = 'Enviando ${picked.name}: ${(sent / 1048576).toStringAsFixed(2)} / ${(total / 1048576).toStringAsFixed(2)} MB'; });
+        });
+        if (outcome.status != 'completed') throw StateError('La transferencia terminó con estado: ${outcome.status}');
+      }
+      if (mounted) setState(() { _transferProgress = 1; _transferStatus = 'Envío completado'; });
+    } catch (error) { if (mounted) setState(() => _transferStatus = 'Error al enviar: $error'); }
+    finally { if (mounted) setState(() => _busySessions.remove(session)); }
+  }
+
+  Future<void> _receiveFile(FylinkPairedSession session) async {
+    if (_busySessions.contains(session)) return;
+    setState(() { _busySessions.add(session); _transferProgress = null; _transferStatus = 'Esperando un archivo…'; });
+    try {
+      final outcome = await session.transfer.receiveFile(
+        destination: Directory.systemTemp,
+        approve: _requestIncomingFileConsent,
+        chooseDestination: (offer) async {
+          final path = await FilePicker.platform.getDirectoryPath(dialogTitle: 'Selecciona dónde guardar ${offer.fileName}');
+          return path == null ? null : Directory(path);
+        },
+        onProgress: (received, total) {
+          if (!mounted) return;
+          setState(() { _transferProgress = total == 0 ? 1 : received / total; _transferStatus = 'Recibiendo: ${(received / 1048576).toStringAsFixed(2)} / ${(total / 1048576).toStringAsFixed(2)} MB'; });
+        },
+      );
+      if (mounted) setState(() { _transferProgress = outcome.status == 'completed' ? 1 : null; _transferStatus = outcome.status == 'completed' ? 'Archivo guardado: ${outcome.filePath}' : 'Recepción: ${outcome.status}'; });
+    } catch (error) { if (mounted) setState(() => _transferStatus = 'Error al recibir: $error'); }
+    finally { if (mounted) setState(() => _busySessions.remove(session)); }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(

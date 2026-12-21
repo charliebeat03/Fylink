@@ -143,3 +143,9 @@
 - El motor Windows recibe un selector de destino explícito para guardar el archivo en la carpeta elegida.
 - La prueba TLS loopback Android se amplió para verificar el callback de selección de destino y una transferencia de archivo vacío después de una transferencia de 700 KB, comprobando que la misma sesión permanece sincronizada.
 - La prueba cruzada Android↔Windows, cancelación y pruebas físicas continúan pendientes.
+## Iteración 27 - correcciones de integración y cobertura Windows
+- La primera CI de la integración UI (50835772106) encontró que los helpers Flutter se habían insertado en el widget raíz en vez de en el estado de la pantalla. Se trasladaron a `_DevicesPageState`.
+- La misma CI encontró dos callbacks de progreso WPF cuyo lambda devolvía una propiedad Task en un delegado Action. Se corrigieron para despachar la actualización visual sin devolver un valor.
+- Se añadió `apps/windows.tests`, un ejecutable de integración .NET Framework 4.8 que crea un TCP loopback y prueba transferencia de 700 KB, comparación byte a byte y archivo vacío en la misma sesión.
+- El workflow de Windows ahora compila y ejecuta el test de transferencia después de compilar WPF.
+- El resultado de la nueva CI queda pendiente; no se considera cerrado hasta que Android y Windows terminen correctamente.

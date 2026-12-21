@@ -79,6 +79,11 @@ jobs:
       - uses: microsoft/setup-msbuild@v2
       - name: Build WPF app
         run: msbuild apps/windows/Fylink.Windows.csproj /p:Configuration=Release /p:RestoreIgnoreFailedSources=true
+      - name: Build Windows transfer integration tests
+        run: msbuild apps/windows.tests/Fylink.Windows.Tests.csproj /p:Configuration=Release /p:RestoreIgnoreFailedSources=true
+      - name: Run Windows transfer integration tests
+        shell: pwsh
+        run: .\\apps\\windows.tests\\bin\\Release\\Fylink.Windows.Tests.exe
       - uses: actions/upload-artifact@v4
         with:
           name: fylink-windows-build

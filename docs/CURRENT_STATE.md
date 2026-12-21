@@ -21,7 +21,7 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - Android y Windows tienen contratos equivalentes para `transfer_offer`, `transfer_decision`, `transfer_ready`, `transfer_finish`, `transfer_result` y `transfer_cancel`, con validación de IDs, nombres seguros, tamaños, SHA-256 y chunk size.
 - Android y Windows incorporan un motor de transferencia por streaming: oferta/aceptación, chunks binarios acotados, secuencia/offset contiguos, hash SHA-256, archivo temporal y publicación final solo tras verificación. Android incluye una prueba TLS loopback que envía 700 KB, prueba el selector de destino y verifica un archivo vacío.
 - Método de trabajo, cadencia y control de entregables documentados en `WORKING_METHOD.md`.
-- CI 50833498495 sobre commit `dad46ef0a23e3bd5559b887f079500a5d894dd9d`: Android analyze, unit tests, APK debug y artifact correctos; build WPF y artifact correctos. Ambos jobs terminaron en success.
+- CI 50833498495 sobre commit `dad46ef0a23e3bd5559b887f079500a5d894dd9d`: Android analyze, unit tests, APK debug y artifact correctos; build WPF y artifact correctos. Ambos jobs terminaron en success. La primera CI de integración UI (50835772106) encontró errores de ubicación de métodos Flutter y callbacks WPF; ambos se corrigieron y el workflow añade pruebas Windows.
 
 ## Límites y pendientes
 - Los coordinadores de pairing host/joiner implementan el intercambio `hello/pair_begin/pair_confirm/pair_result` sobre TLS en Dart y C#. Android entrega el mismo reader/writer al objeto de sesión después de verificar `pair_result`, sin cancelar la suscripción TCP.
@@ -37,6 +37,7 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - El canal Android ya conserva reader/writer después del pairing y el test loopback verifica un ping/pong posterior al handshake. Windows conserva el stream TLS directamente.
 - La UI permite una transferencia por operación y por sesión: se pulsa Enviar o Recibir en ambos extremos; el receptor confirma el archivo y selecciona su carpeta de destino. No se ejecutan transferencias simultáneas en una misma sesión.
 - La UI muestra progreso básico. La cancelación cooperativa de una transferencia en curso aún está pendiente.
+- La UI WPF y Android permite una sola operación de transferencia por sesión; se envía o recibe un archivo por acción.
 - Falta una prueba automatizada equivalente del motor C# y una prueba cruzada Android↔Windows.
 - No se han realizado pruebas cruzadas en dispositivos físicos.
 - No entregar builds ni declarar la app lista para probar hasta completar el flujo Android↔Windows.

@@ -184,7 +184,7 @@ namespace Fylink.Windows {
             TransferProgressBar.Visibility = Visibility.Visible;
             TransferProgressBar.Value = total == 0 ? 100 : sent * 100.0 / total;
             TransferStatusText.Text = "Enviando " + info.Name + " · " + FormatBytes(sent) + " / " + FormatBytes(total);
-          }).Task, lifetime != null ? lifetime.Token : CancellationToken.None);
+          }), lifetime != null ? lifetime.Token : CancellationToken.None);
           if (outcome.Status != "completed") throw new InvalidOperationException("La transferencia terminó con estado: " + outcome.Status);
         }
         TransferStatusText.Text = "Envío completado correctamente.";
@@ -217,7 +217,7 @@ namespace Fylink.Windows {
             TransferProgressBar.Visibility = Visibility.Visible;
             TransferProgressBar.Value = total == 0 ? 100 : received * 100.0 / total;
             TransferStatusText.Text = "Recibiendo · " + FormatBytes(received) + " / " + FormatBytes(total);
-          }).Task,
+          }),
           lifetime != null ? lifetime.Token : CancellationToken.None,
           offer => Task.FromResult(destination));
         if (outcome.Status == "completed") TransferStatusText.Text = "Archivo guardado en: " + outcome.FilePath;
