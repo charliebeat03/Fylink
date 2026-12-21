@@ -38,7 +38,7 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - La UI permite una transferencia por operación y por sesión: se pulsa Enviar o Recibir en ambos extremos; el receptor confirma el archivo y selecciona su carpeta de destino. No se ejecutan transferencias simultáneas en una misma sesión.
 - La UI muestra progreso básico. La cancelación cooperativa de una transferencia en curso aún está pendiente.
 - La UI WPF y Android permite una sola operación de transferencia por sesión; se envía o recibe un archivo por acción.
-- Falta una prueba automatizada equivalente del motor C# y una prueba cruzada Android↔Windows.
+- El motor C# tiene prueba loopback automatizada en el runner Windows (700 KB y archivo vacío); falta la prueba cruzada Android↔Windows.
 - No se han realizado pruebas cruzadas en dispositivos físicos.
 - No entregar builds ni declarar la app lista para probar hasta completar el flujo Android↔Windows.
 
