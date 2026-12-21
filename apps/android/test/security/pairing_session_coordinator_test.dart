@@ -133,8 +133,8 @@ void main() {
         final source = File('${tempRoot.path}/sample.bin');
         final payload = List<int>.generate(700000, (index) => index % 251);
         await source.writeAsBytes(payload, flush: true);
-        final hostTransfer = FylinkTransferSession(socket: hostSocket!, reader: hostReader!, writer: hostWriter!, gate: gates[0]);
-        final joinTransfer = FylinkTransferSession(socket: joinSocket!, reader: joinReader!, writer: joinWriter!, gate: gates[1]);
+        final hostTransfer = FylinkTransferSession(socket: hostSocket, reader: hostReader!, writer: hostWriter!, gate: gates[0]);
+        final joinTransfer = FylinkTransferSession(socket: joinSocket, reader: joinReader!, writer: joinWriter!, gate: gates[1]);
         final receive = hostTransfer.receiveFile(
           destination: Directory('${tempRoot.path}/received'),
           approve: (offer) async => offer.fileName == 'sample.bin' && offer.size == payload.length,

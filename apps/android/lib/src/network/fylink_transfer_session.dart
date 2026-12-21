@@ -68,7 +68,8 @@ class FylinkTransferSession {
     RandomAccessFile? output;
     var received = 0, sequence = 0;
     try {
-      output = await temporary.open(mode: FileMode.writeOnly);
+      final sink = await temporary.open(mode: FileMode.writeOnly);
+      output = sink;
       writer.writeJson(FylinkTransferProtocol.decision(transferId: offer.transferId, accepted: true));
       writer.writeJson(FylinkTransferProtocol.ready(transferId: offer.transferId));
       while (true) {
@@ -77,7 +78,7 @@ class FylinkTransferSession {
           if (!_bytesEqual(frame.transferId, _uuidBytes(offer.transferId)) || frame.sequence != sequence || frame.offset != received || frame.data.length > FylinkTransferProtocol.maxChunkBytes || received + frame.data.length > offer.size) {
             throw const FormatException('Binary chunk is out of order or exceeds the offered size.');
           }
-          await output.writeFrom(frame.data);
+          await sink.writeFrom(frame.data);
           received += frame.data.length;
           sequence++;
           onProgress?.call(received, offer.size);
@@ -85,8 +86,8 @@ class FylinkTransferSession {
         }
         if (frame is! JsonFylinkFrame || frame.message['type'] != 'transfer_finish') throw const FormatException('Unexpected frame while receiving file data.');
         final finish = FylinkTransferProtocol.parseFinish(frame.message, offer.transferId);
-        await output.flush();
-        await output.close();
+        await sink.flush();
+        await sink.close();
         output = null;
         final actualHash = await sha256.bind(temporary.openRead()).first;
         final valid = received == offer.size && finish.bytesTransferred == received && finish.sha256 == offer.sha256 && actualHash.toString() == offer.sha256;

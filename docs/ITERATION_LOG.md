@@ -126,4 +126,6 @@
 - El receptor valida transferId, secuencia, offset, tamaño ofertado y hash; escribe en un temporal del directorio destino y solo publica el archivo después de verificar el contenido.
 - Los nombres duplicados reciben sufijo incremental y no se sobrescribe un archivo existente.
 - La prueba Android TLS loopback amplía el ping/pong posterior al pairing con una transferencia real de archivo de 700 KB y comparación byte a byte.
+- La primera CI para el commit d1a6405c confirmó el build WPF, pero el análisis Dart detectó tres accesos nullable al archivo temporal y dos aserciones `!` innecesarias en la prueba. Se corrigieron usando una referencia local no nullable para el archivo abierto y limpiando las aserciones.
+- La corrección requiere una nueva CI antes de cerrar la iteración.
 - Pendiente: conectar los motores a los selectores/diálogos de ambas interfaces y probar la interoperabilidad Android↔Windows.
