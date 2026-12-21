@@ -149,3 +149,8 @@
 - Se añadió `apps/windows.tests`, un ejecutable de integración .NET Framework 4.8 que crea un TCP loopback y prueba transferencia de 700 KB, comparación byte a byte y archivo vacío en la misma sesión.
 - El workflow de Windows ahora compila y ejecuta el test de transferencia después de compilar WPF.
 - El resultado de la nueva CI queda pendiente; no se considera cerrado hasta que Android y Windows terminen correctamente.
+## Iteración 28 - endurecimiento del ciclo de vida UI y guía de uso
+- El análisis Flutter de CI 50836265310 detectó un único lint: se consultaba ScaffoldMessenger usando BuildContext después del selector de archivos. Se añadió comprobación de `mounted` inmediatamente después del await.
+- Windows compiló WPF, compiló el proyecto de pruebas y ejecutó correctamente las transferencias loopback de 700 KB y archivo vacío.
+- Se redactó `QUICK_START.md` con la conexión, comparación SAS, envío/recepción, conexión manual y límites reales del MVP.
+- La nueva ejecución CI debe confirmar que Android analyze, tests y APK terminan correctamente.

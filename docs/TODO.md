@@ -37,7 +37,7 @@
 - [x] Selector de archivos Android/Windows y confirmación de recepción.
 - [x] Conectar motores de transferencia a UI y mostrar progreso básico.
 - [ ] Cancelación segura de transferencias en curso.
-- [ ] Ejecutar y mantener verde el test loopback C# en Windows CI.
+- [x] Ejecutar test loopback C# en Windows CI (transferencia 700 KB y archivo vacío).
 - [ ] Emparejar Android y Windows en LAN/hotspot.
 - [ ] Enviar y recibir foto en ambas direcciones entre dispositivos físicos Android↔Windows.
 - [ ] Progreso, cancelación básica y verificación SHA-256.

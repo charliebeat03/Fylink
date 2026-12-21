@@ -229,7 +229,7 @@ class _DevicesPageState extends State<DevicesPage> {
   Future<void> _sendFiles(FylinkPairedSession session) async {
     if (_busySessions.contains(session)) return;
     final selection = await FilePicker.platform.pickFiles(allowMultiple: false, withData: false);
-    if (selection == null || selection.files.isEmpty) return;
+    if (!mounted || selection == null || selection.files.isEmpty) return;
     final files = selection.files.where((file) => file.path != null).toList();
     if (files.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo acceder a los archivos seleccionados.'))); return; }
     setState(() { _busySessions.add(session); _transferProgress = 0; _transferStatus = 'Preparando envío…'; });
