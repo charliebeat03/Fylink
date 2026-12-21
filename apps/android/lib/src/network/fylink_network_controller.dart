@@ -7,6 +7,7 @@ import '../security/device_identity.dart';
 import '../security/peer_pin_store.dart';
 import 'fylink_discovery.dart';
 import 'fylink_frame_stream.dart';
+import 'fylink_transfer_session.dart';
 import 'fylink_tls_transport.dart';
 
 enum FylinkConnectionDirection { incoming, outgoing }
@@ -27,6 +28,7 @@ class FylinkPairedSession {
   final PairingSessionGate gate;
   final FylinkFrameStreamReader reader;
   final FylinkFrameStreamWriter writer;
+  late final FylinkTransferSession transfer = FylinkTransferSession(socket: socket, reader: reader, writer: writer, gate: gate);
   final String deviceName;
   final String platform;
   final FylinkConnectionDirection direction;

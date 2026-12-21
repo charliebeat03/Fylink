@@ -33,8 +33,9 @@
 ## P2: MVP
 - [x] Mantener reader/writer de sesión activos después del pairing en Android; Windows conserva el stream TLS.
 - [x] Contratos y validadores de mensajes de transferencia en Dart/C#.
-- [ ] Motor streaming con temporales, SHA-256 incremental y rename atómico.
+- [x] Motor streaming con temporales, SHA-256, secuencia/offset y publicación tras verificación en Dart/C#.
 - [ ] Selector de archivos y recepción con diálogo/SAF.
+- [ ] Conectar motores de transferencia a UI, progreso y cancelación.
 - [ ] Emparejar Android y Windows en LAN/hotspot.
 - [ ] Enviar y recibir foto en ambas direcciones.
 - [ ] Progreso, cancelación básica y verificación SHA-256.

@@ -51,15 +51,15 @@ Cada objeto JSON contiene v=1, type, id UUID canónico minúsculo y body objeto.
 La aprobación mutua y el gate ya están conectados a coordinadores TLS en Dart/C# y a las interfaces de conexión. El servidor no solicita certificado cliente a nivel TLS; la identidad del cliente se autentica mediante pair_begin y su firma de posesión dentro del canal TLS. La sesión Android todavía necesita conservar su reader/writer al terminar el handshake para iniciar el protocolo de transferencia.
 
 ## Transferencia
-Los validadores de los mensajes de transferencia están implementados en Dart y C#; el motor de E/S, la integración UI y las pruebas end-to-end permanecen pendientes.
+Los validadores y motores streaming están implementados en Dart y C#. Android cuenta con una prueba TLS loopback de envío/recepción; la integración UI y la prueba cruzada Android↔Windows permanecen pendientes.
 
 1. Emisor envía transfer_offer con ID, nombre, tamaño, SHA-256, MIME informativo y tipo file.
 2. Receptor valida nombre, tamaño, espacio, permisos y duplicados.
 3. Receptor responde transfer_decision.
 4. Si acepta, responde transfer_ready.
-5. Emisor transmite frames binarios consecutivos.
-6. Emisor envía transfer_finish; receptor calcula SHA-256 local.
-7. Solo si coincide, receptor publica el archivo mediante rename atómico y responde transfer_result.
+5. Emisor transmite frames binarios consecutivos de hasta 256 KiB; sequence y offset deben ser contiguos.
+6. Emisor envía transfer_finish; receptor calcula SHA-256 local sobre el archivo temporal.
+7. Solo si coinciden tamaño, hash ofertado, hash final y bytes reportados, receptor publica el archivo mediante rename/move dentro del mismo directorio y responde transfer_result.
 
 ## Frame binario
 Payload tipo 0x02: transferId 16 bytes UUID orden de red, sequence uint32 big-endian, offset uint64 big-endian y data de 1..262144 bytes. Offset + tamaño no puede exceder el tamaño ofertado. Rechazar transferId, secuencia u offset no contiguos. Escribir en streaming, nunca acumular el archivo completo en RAM.

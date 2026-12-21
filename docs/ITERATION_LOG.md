@@ -119,3 +119,11 @@
 - La prueba TLS loopback amplía la negociación: después de emparejar, intercambia ping/pong por el canal retenido.
 - Windows ya opera directamente sobre el stream TLS y no necesitó una segunda suscripción.
 - El CI debe confirmar analyze, tests y build de ambas plataformas antes de cerrar esta iteración.
+## Iteración 24 - motor de transferencia streaming
+- Android incorpora FylinkTransferSession para enviar y recibir archivos mediante el canal TLS retenido por FylinkPairedSession.
+- Windows incorpora FylinkTransferSession equivalente sobre el stream TLS y queda incluido explícitamente en el proyecto WPF.
+- El emisor calcula SHA-256 en una lectura previa y transmite el archivo en bloques de hasta 256 KiB, sin cargarlo completo en memoria.
+- El receptor valida transferId, secuencia, offset, tamaño ofertado y hash; escribe en un temporal del directorio destino y solo publica el archivo después de verificar el contenido.
+- Los nombres duplicados reciben sufijo incremental y no se sobrescribe un archivo existente.
+- La prueba Android TLS loopback amplía el ping/pong posterior al pairing con una transferencia real de archivo de 700 KB y comparación byte a byte.
+- Pendiente: conectar los motores a los selectores/diálogos de ambas interfaces y probar la interoperabilidad Android↔Windows.

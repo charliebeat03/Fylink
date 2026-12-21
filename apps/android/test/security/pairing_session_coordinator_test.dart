@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fylink/src/security/device_identity.dart';
 import 'package:fylink/src/network/fylink_frame_codec.dart';
 import 'package:fylink/src/network/fylink_frame_stream.dart';
+import 'package:fylink/src/network/fylink_transfer_session.dart';
 import 'package:fylink/src/security/pairing_session_coordinator.dart';
 import 'package:fylink/src/security/peer_pin_store.dart';
 
@@ -126,6 +127,27 @@ void main() {
       hostWriter!.writeJson({'v': 1, 'type': 'pong', 'id': '00000000-0000-4000-8000-000000000002', 'body': <String, Object?>{}});
       final response = FylinkFrameCodec.decodeFrame(await joinReader!.readFrame());
       expect((response as JsonFylinkFrame).message['type'], 'pong');
+
+      final tempRoot = await Directory.systemTemp.createTemp('fylink-transfer-test-');
+      try {
+        final source = File('${tempRoot.path}/sample.bin');
+        final payload = List<int>.generate(700000, (index) => index % 251);
+        await source.writeAsBytes(payload, flush: true);
+        final hostTransfer = FylinkTransferSession(socket: hostSocket!, reader: hostReader!, writer: hostWriter!, gate: gates[0]);
+        final joinTransfer = FylinkTransferSession(socket: joinSocket!, reader: joinReader!, writer: joinWriter!, gate: gates[1]);
+        final receive = hostTransfer.receiveFile(
+          destination: Directory('${tempRoot.path}/received'),
+          approve: (offer) async => offer.fileName == 'sample.bin' && offer.size == payload.length,
+        );
+        final send = joinTransfer.sendFile(source);
+        final outcomes = await Future.wait([receive, send]);
+        expect(outcomes[0].status, 'completed');
+        expect(outcomes[1].status, 'completed');
+        expect(outcomes[0].bytesTransferred, payload.length);
+        expect(await File(outcomes[0].filePath!).readAsBytes(), payload);
+      } finally {
+        await tempRoot.delete(recursive: true);
+      }
       await hostReader!.close();
       await joinReader!.close();
     } finally {

@@ -19,6 +19,7 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - Windows: UUID persistente de instalación protegido con DPAPI.
 - Windows: PairingApproval y PairingSessionGate equivalentes; el pin solo se persiste tras confirmación local y remota.
 - Android y Windows tienen contratos equivalentes para `transfer_offer`, `transfer_decision`, `transfer_ready`, `transfer_finish`, `transfer_result` y `transfer_cancel`, con validación de IDs, nombres seguros, tamaños, SHA-256 y chunk size.
+- Android y Windows incorporan un motor de transferencia por streaming: oferta/aceptación, chunks binarios acotados, secuencia/offset contiguos, hash SHA-256, archivo temporal y publicación final solo tras verificación. Android incluye una prueba TLS loopback que envía 700 KB y compara los bytes recibidos.
 - Método de trabajo, cadencia y control de entregables documentados en `WORKING_METHOD.md`.
 - CI 48584120661 sobre commit `8d7f3cef3c51be03bb4fc1b3f312436fce0093a1`: Android analyze, unit tests, APK debug y artifact correctos; build WPF y artifact correctos. Ambos jobs terminaron en success.
 
@@ -34,7 +35,8 @@ La rama `foundation/initial-spec` contiene la base documental, visual y de red d
 - El workflow configura permisos Android de red local en el manifiesto generado para CI; la misma configuración debe conservarse al generar el proyecto Android localmente.
 - Windows mantiene la identidad DPAPI bajo propiedad de `App`; el transporte ya no la dispone al detener la escucha, evitando invalidar la identidad global.
 - El canal Android ya conserva reader/writer después del pairing y el test loopback verifica un ping/pong posterior al handshake. Windows conserva el stream TLS directamente.
-- Falta motor de transferencia streaming, recepción temporal, hash incremental, rename atómico, cancelación y progreso.
+- Falta conectar el motor de transferencia a las pantallas: selector de archivos, consentimiento visual de recepción, progreso y cancelación.
+- Falta una prueba automatizada equivalente del motor C# y una prueba cruzada Android↔Windows.
 - Falta selector de archivos Android/Windows y confirmación de recepción.
 - No se han realizado pruebas cruzadas en dispositivos físicos.
 - No entregar builds ni declarar la app lista para probar hasta completar el flujo Android↔Windows.
