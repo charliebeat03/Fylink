@@ -57,13 +57,13 @@ jobs:
           groovy = Path("android/app/build.gradle")
           if kts.exists():
               content = kts.read_text()
-              content = re.sub(r"^\\s*compileSdk\\s*=.*$", "    compileSdk = 36", content, flags=re.M)
-              content = re.sub(r"^\\s*minSdk\\s*=.*$", "    minSdk = 26", content, flags=re.M)
+              content = re.sub(r"^\s*compileSdk\\s*=.*$", "    compileSdk = 36", content, flags=re.M)
+              content = re.sub(r"^\s*minSdk\\s*=.*$", "    minSdk = 26", content, flags=re.M)
               kts.write_text(content)
           elif groovy.exists():
               content = groovy.read_text()
-              content = re.sub(r"^\\s*compileSdkVersion\\s+.*$", "    compileSdkVersion 36", content, flags=re.M)
-              content = re.sub(r"^\\s*minSdkVersion\\s+.*$", "    minSdkVersion 26", content, flags=re.M)
+              content = re.sub(r"^\s*compileSdkVersion\\s+.*$", "    compileSdkVersion 36", content, flags=re.M)
+              content = re.sub(r"^\s*minSdkVersion\\s+.*$", "    minSdkVersion 26", content, flags=re.M)
               groovy.write_text(content)
           else:
               raise SystemExit("Generated Android Gradle file was not found.")
