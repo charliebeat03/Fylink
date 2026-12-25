@@ -182,3 +182,11 @@
 - Se especifica el chat privado por dispositivo en docs/CHAT_PROTOCOL.md: mensajes de texto, acuses, límites, estados de entrega, deduplicación y adjuntos como transferencias existentes.
 - Se fija como requisito un router único por sesión: ningún chat ni transferencia puede abrir un segundo lector sobre el mismo socket TLS.
 - Esto es especificación, no una función implementada. La UI de chat y el transporte multiplexado siguen pendientes.
+
+
+## Iteración 35 - diagnóstico persistente de conexión
+- La APK Release v3 se generó correctamente desde el commit 48851a00d34e5cb8ec234f4f7ecc3f8748d4f530; tamaño del APK 53.633.692 bytes. SHA-256 registrado en la entrega de artefactos.
+- Android ahora muestra un diálogo persistente de diagnóstico al fallar una conexión, identifica etapa TCP/TLS o emparejamiento y permite copiar el detalle técnico completo.
+- Windows identifica explícitamente si el fallo ocurrió durante TCP/TLS o durante el emparejamiento.
+- La herramienta Figma rechazó una nueva llamada por límite de MCP del plan Starter. No se hicieron cambios al documento Figma en esta iteración.
+- Sigue sin existir una prueba física Android↔Windows. La causa original no puede declararse corregida hasta capturar el error exacto y completar esa prueba.

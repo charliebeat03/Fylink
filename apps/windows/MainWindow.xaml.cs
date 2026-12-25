@@ -145,6 +145,7 @@ namespace Fylink.Windows {
       StatusText.Text = "Conectando con " + label + "…";
       byte[] peerCertificateDer = null;
       SslStream stream = null;
+      string connectionStage = "TCP/TLS";
       try {
         RemoteCertificateValidationCallback validate = (sender, certificate, chain, errors) => {
           if (certificate == null) return false;
@@ -153,13 +154,14 @@ namespace Fylink.Windows {
         };
         stream = await FylinkTlsTransport.ConnectAsync(host, port, validate, lifetime.Token);
         if (peerCertificateDer == null) throw new InvalidOperationException("El certificado TLS remoto no está disponible.");
+        connectionStage = "emparejamiento";
         PairingSessionGate gate = await pairing.JoinAsync(stream, peerCertificateDer, (peer, sas, known) => AskConsentAsync(peer, sas, known), lifetime.Token);
         AddSession(stream, gate, label);
         StatusText.Text = "Conexión segura establecida con " + label + ".";
       } catch (Exception ex) {
         if (stream != null) stream.Dispose();
         StatusText.Text = "No se pudo conectar con " + label + ".";
-        MessageBox.Show(this, ex.Message + Environment.NewLine + Environment.NewLine + ConnectionTroubleshooting(ex),
+        MessageBox.Show(this, "Etapa: " + connectionStage + Environment.NewLine + Environment.NewLine + ex.GetType().Name + ": " + ex.Message + Environment.NewLine + Environment.NewLine + ConnectionTroubleshooting(ex),
           "Fylink · Diagnóstico", MessageBoxButton.OK, MessageBoxImage.Warning);
       }
     }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 
 import 'src/network/fylink_discovery.dart';
@@ -193,8 +194,33 @@ class _DevicesPageState extends State<DevicesPage> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _status = 'No se pudo conectar con ${device.displayName}');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_connectionErrorText(error))),
+      final details = _connectionErrorText(error);
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('No se pudo conectar'),
+          content: SingleChildScrollView(
+            child: SelectableText(details),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: details));
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Diagnóstico copiado.')),
+                  );
+                }
+              },
+              child: const Text('Copiar diagnóstico'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cerrar'),
+            ),
+          ],
+        ),
       );
     }
   }
@@ -202,12 +228,12 @@ class _DevicesPageState extends State<DevicesPage> {
   String _connectionErrorText(Object error) {
     if (error is FylinkConnectionException) {
       final detail = error.cause.toString();
-      if (error.stage == 'tcp_tls') return 'El equipo aparece, pero no se pudo abrir la conexión segura. Revisa el firewall de Windows (TCP 43821), la misma red Wi-Fi y el aislamiento de clientes. Detalle: $detail';
-      return 'El canal seguro se abrió, pero falló el emparejamiento. Acepta la solicitud en ambos equipos y comprueba que los códigos coincidan. Detalle: $detail';
+      if (error.stage == 'tcp_tls') return 'ETAPA: TCP/TLS\\nEl equipo aparece, pero no se pudo abrir la conexión segura.\\n\\nRevisa el firewall de Windows (TCP 43821), que ambos estén en la misma red Wi-Fi y que el hotspot no tenga aislamiento de clientes.\\n\\nERROR TÉCNICO: $detail';
+      return 'ETAPA: EMPAREJAMIENTO\\nEl canal TCP/TLS se abrió, pero falló el intercambio de identidad o la aprobación. Acepta la solicitud en ambos equipos y comprueba que los códigos coincidan.\\n\\nERROR TÉCNICO: $detail';
     }
-    if (error is SocketException) return 'No se pudo alcanzar el otro equipo por TCP. Comprueba su IP, puerto 43821 y firewall. Detalle: $error';
-    if (error is HandshakeException) return 'No se pudo completar TLS. Cierra y vuelve a abrir Fylink en ambos equipos. Detalle: $error';
-    if (error is TimeoutException) return 'La conexión agotó el tiempo de espera. Comprueba Wi-Fi, hotspot y firewall. Detalle: $error';
+    if (error is SocketException) return 'ETAPA: TCP\\nNo se pudo alcanzar el otro equipo. Comprueba su IP, puerto 43821 y firewall.\\n\\nERROR TÉCNICO: $error';
+    if (error is HandshakeException) return 'ETAPA: TLS\\nNo se pudo completar el cifrado TLS. Comprueba que ambas aplicaciones estén actualizadas.\\n\\nERROR TÉCNICO: $error';
+    if (error is TimeoutException) return 'ETAPA: TIMEOUT\\nLa conexión agotó el tiempo de espera. Comprueba Wi-Fi, hotspot y firewall.\\n\\nERROR TÉCNICO: $error';
     return 'No se pudo completar la conexión. Detalle técnico: $error';
   }
 

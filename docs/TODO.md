@@ -30,6 +30,8 @@
 - [ ] Añadir conexión mediante QR.
 - [x] Añadir errores por etapa y timeout TCP/TLS en Windows.
 - [ ] Validar puertos TCP 43821/UDP 43822 y firewall en dispositivos reales.
+- [x] Mostrar diagnóstico persistente y copiable al fallar conexión en Android.
+- [x] Identificar etapa TCP/TLS o emparejamiento en Windows.
 - [x] Añadir permisos Android de red local al manifiesto generado por CI.
 - [ ] Validar compatibilidad de red en Android 8+ y multicast lock en equipos reales.
 
