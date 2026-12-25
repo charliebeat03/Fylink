@@ -282,7 +282,7 @@ class _DevicesPageState extends State<DevicesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Row(children: [
+        title: Row(children: [
           Image.asset('assets/brand/fylink-48.png', width: 30, height: 30, fit: BoxFit.contain),
           SizedBox(width: 9),
           Text('Fylink', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: .3)),
