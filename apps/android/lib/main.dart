@@ -29,7 +29,7 @@ class FylinkApp extends StatelessWidget {
         scaffoldBackgroundColor: navy,
         colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: Brightness.dark),
         useMaterial3: true,
-        cardTheme: CardThemeData(color: panel, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22))),
+        cardTheme: CardThemeData(color: panel.withValues(alpha: .88), elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: Color(0x334C7899)))),
         appBarTheme: const AppBarTheme(backgroundColor: navy, foregroundColor: Colors.white),
       ),
       home: const DevicesPage(),
@@ -194,9 +194,21 @@ class _DevicesPageState extends State<DevicesPage> {
       if (!mounted) return;
       setState(() => _status = 'No se pudo conectar con ${device.displayName}');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo conectar: $error')),
+        SnackBar(content: Text(_connectionErrorText(error))),
       );
     }
+  }
+
+  String _connectionErrorText(Object error) {
+    if (error is FylinkConnectionException) {
+      final detail = error.cause.toString();
+      if (error.stage == 'tcp_tls') return 'El equipo aparece, pero no se pudo abrir la conexión segura. Revisa el firewall de Windows (TCP 43821), la misma red Wi-Fi y el aislamiento de clientes. Detalle: $detail';
+      return 'El canal seguro se abrió, pero falló el emparejamiento. Acepta la solicitud en ambos equipos y comprueba que los códigos coincidan. Detalle: $detail';
+    }
+    if (error is SocketException) return 'No se pudo alcanzar el otro equipo por TCP. Comprueba su IP, puerto 43821 y firewall. Detalle: $error';
+    if (error is HandshakeException) return 'No se pudo completar TLS. Cierra y vuelve a abrir Fylink en ambos equipos. Detalle: $error';
+    if (error is TimeoutException) return 'La conexión agotó el tiempo de espera. Comprueba Wi-Fi, hotspot y firewall. Detalle: $error';
+    return 'No se pudo completar la conexión. Detalle técnico: $error';
   }
 
   Future<void> _connectManual() async {
@@ -271,11 +283,11 @@ class _DevicesPageState extends State<DevicesPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Row(children: [
-          Icon(Icons.compare_arrows_rounded, color: mint, size: 28),
+          Image.asset('assets/brand/fylink-48.png', width: 30, height: 30, fit: BoxFit.contain),
           SizedBox(width: 9),
           Text('Fylink', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: .3)),
         ]),
-        actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.settings_outlined), tooltip: 'Ajustes')],
+        actions: [IconButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsPage(networkRunning: _running, discoveredCount: _devices.length, pairedCount: _pairedCount))), icon: const Icon(Icons.settings_outlined), tooltip: 'Ajustes')],
       ),
       body: SafeArea(
         child: ListView(
@@ -385,6 +397,61 @@ class _DevicesPageState extends State<DevicesPage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key, required this.networkRunning, required this.discoveredCount, required this.pairedCount});
+  final bool networkRunning;
+  final int discoveredCount;
+  final int pairedCount;
+
+  Future<void> _showDiagnostics(BuildContext context) async {
+    String details;
+    try {
+      final interfaces = await NetworkInterface.list(includeLoopback: false, type: InternetAddressType.IPv4);
+      final addresses = <String>[];
+      for (final interface in interfaces) {
+        for (final address in interface.addresses) {
+          addresses.add('${interface.name}: ${address.address}');
+        }
+      }
+      details = addresses.isEmpty ? 'Android no informó direcciones IPv4 activas.' : addresses.join('\n');
+    } catch (error) { details = 'No se pudieron consultar las interfaces: $error'; }
+    if (!context.mounted) return;
+    await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Diagnóstico de red'),
+      content: SingleChildScrollView(child: Text('Listener: ${networkRunning ? 'Activo' : 'Detenido'}\nDispositivos: $discoveredCount\nSesiones: $pairedCount\nTCP: 43821 · UDP: 43822\n\nDirecciones locales:\n$details')),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cerrar'))],
+    ));
+  }
+
+  Future<void> _showConnectionGuide(BuildContext context) async {
+    await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Si se encuentran, pero no conectan'),
+      content: const SingleChildScrollView(child: Text('1. Conecta ambos equipos a la misma Wi-Fi o hotspot.\n\n2. Permite Fylink en el Firewall de Windows para redes privadas.\n\n3. Si el aviso no aparece, permite TCP 43821 y UDP 43822.\n\n4. Desactiva VPN, redes de invitados o aislamiento de clientes.\n\n5. Reinicia la búsqueda en ambos equipos.\n\n6. Acepta solo si el código de seis cifras coincide.')),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Entendido'))],
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const mint = Color(0xFF56E0C0);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ajustes')),
+      body: ListView(padding: const EdgeInsets.all(20), children: [
+        const Text('Tu Fylink', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 6),
+        Text('Preferencias y herramientas para tu red local.', style: TextStyle(color: Colors.white.withValues(alpha: .65))),
+        const SizedBox(height: 20),
+        Card(child: ListTile(leading: const Icon(Icons.devices_rounded, color: mint), title: const Text('Estado de la conexión'), subtitle: Text(networkRunning ? 'Búsqueda activa · $discoveredCount dispositivos · $pairedCount vinculados' : 'La búsqueda está detenida'))),
+        Card(child: ListTile(leading: const Icon(Icons.network_check_rounded, color: mint), title: const Text('Diagnóstico de red'), subtitle: const Text('Ver IP local, puertos y estado del descubrimiento'), trailing: const Icon(Icons.chevron_right), onTap: () => _showDiagnostics(context))),
+        Card(child: ListTile(leading: const Icon(Icons.help_outline_rounded, color: mint), title: const Text('Solucionar problemas de conexión'), subtitle: const Text('Firewall, Wi-Fi, hotspot y dispositivos que no conectan'), trailing: const Icon(Icons.chevron_right), onTap: () => _showConnectionGuide(context))),
+        const SizedBox(height: 20),
+        const Center(child: Text('Fylink · Transferencia local privada', style: TextStyle(color: Colors.white54))),
+        const Center(child: Text('Android 8.0 o superior · Protocolo v1', style: TextStyle(color: Colors.white38, fontSize: 11))),
+      ]),
     );
   }
 }

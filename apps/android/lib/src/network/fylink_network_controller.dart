@@ -129,13 +129,18 @@ class FylinkNetworkController {
     PairingConsent? requestConsent,
   }) async {
     _ensureRunning();
-    final socket = await FylinkTlsTransport.connect(
-      address: device.address,
-      port: device.tcpPort,
-      // TLS is provisional here. PairingSessionCoordinator immediately binds
-      // this exact peer certificate to hello and verifies proof of possession.
-      validatePeer: (_) => true,
-    );
+    late final SecureSocket socket;
+    try {
+      socket = await FylinkTlsTransport.connect(
+        address: device.address,
+        port: device.tcpPort,
+        // TLS is provisional here. PairingSessionCoordinator immediately binds
+        // this exact peer certificate to hello and verifies proof of possession.
+        validatePeer: (_) => true,
+      );
+    } catch (error) {
+      throw FylinkConnectionException('tcp_tls', error);
+    }
     _sockets.add(socket);
     try {
       final coordinator = _coordinator();
@@ -151,10 +156,10 @@ class FylinkNetworkController {
       _sessions.add(session);
       _sessionEvents.add(session);
       return session;
-    } catch (_) {
+    } catch (error) {
       _sockets.remove(socket);
       socket.destroy();
-      rethrow;
+      throw FylinkConnectionException('pairing', error);
     }
   }
 
@@ -196,7 +201,7 @@ class FylinkNetworkController {
     } catch (error) {
       _sockets.remove(socket);
       socket.destroy();
-      if (!_disposed) _errors.add(error);
+      if (!_disposed) _errors.add(FylinkConnectionException('pairing', error));
     }
   }
 
@@ -283,4 +288,12 @@ class _SeenDevice {
   const _SeenDevice(this.device, this.lastSeen);
   final FylinkDiscoveredDevice device;
   final DateTime lastSeen;
+}
+
+class FylinkConnectionException implements Exception {
+  const FylinkConnectionException(this.stage, this.cause);
+  final String stage;
+  final Object cause;
+  @override
+  String toString() => 'FylinkConnectionException($stage): $cause';
 }
