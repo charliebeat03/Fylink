@@ -1,7 +1,9 @@
 # UI/UX
 
-## Dirección visual inicial
-Tema oscuro, navy profundo, acentos azul eléctrico y menta/teal. Tipografía de referencia: Inter. La interfaz debe ser clara, ligera y centrada en la transferencia.
+## Dirección visual 2.0
+Tema oscuro navy profundo, azul eléctrico y menta. Tipografía Inter. Evolución hacia Liquid Glass: superficies translúcidas, bordes fríos de baja opacidad, profundidad contenida, blur reservado a capas flotantes y contraste alto.
+
+Los SVG maestros viven en `assets/brand/`. CI genera PNG multirresolución e ICO; Android y Windows usan los recursos generados en iconos de aplicación y cabeceras.
 
 ## Principios
 - Estado de conexión siempre visible.
@@ -17,4 +19,4 @@ Windows: panel, dispositivos, chat, cola/historial, ajustes, hotspot/diagnóstic
 
 ## Figma
 Archivo de referencia: https://www.figma.com/design/VL4jzCWHrFHccqxn4sP0cm
-Contiene tres primeras pantallas editables, no el diseño completo. Debe ampliarse y validarse antes de congelar UI.
+Contiene tres pantallas antiguas, todavía con la marca LocalLink. La ampliación a Fylink 2.0 (inicio, chat, archivos, ajustes, pairing, Windows y sistema visual) sigue pendiente porque el plan Starter alcanzó el límite de llamadas MCP en la sesión del 25-12-2026. No marcar las pantallas como creadas hasta guardarlas y revisarlas.

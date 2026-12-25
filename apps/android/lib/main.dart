@@ -122,7 +122,7 @@ class _DevicesPageState extends State<DevicesPage> {
         if (!mounted) return;
         setState(() => _status = 'No se pudo completar una conexión');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Conexión no completada: $error')),
+          SnackBar(content: Text(_connectionErrorText(error))),
         );
       });
       await controller.start(requestConsent: _requestPairingConsent);

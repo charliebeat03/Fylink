@@ -166,3 +166,13 @@
 - Se descargaron e inspeccionaron los artefactos. El APK debug resultó demasiado grande para una distribución práctica (aprox. 152 MB).
 - El workflow pasa a generar APK Android Release. Windows se empaqueta como ZIP con `Fylink.exe` y un LEEME con requisitos (.NET Framework 4.8) y pasos de ejecución.
 - La transferencia física Android↔Windows sigue siendo una validación manual pendiente; no se declara MVP plenamente validado hasta completar el checklist.
+
+
+## Iteración 33 - diagnóstico, ajustes y marca integrada
+- Se encontró el botón Ajustes Android con callback vacío. Ahora abre una pantalla con estado de red, diagnóstico de interfaces IPv4 y guía de resolución.
+- Los errores de conexión Android se etiquetan por etapa TCP/TLS o pairing y la interfaz conserva el detalle técnico.
+- Windows añade timeout de 10 segundos al establecimiento TCP/TLS y timeout de 15 segundos en handshake entrante, con mensajes de diagnóstico para firewall, TLS, timeout y aislamiento de red.
+- CI genera PNG/ICO desde SVG, configura launcher icon adaptativo Android y embebe el ICO en el EXE WPF.
+- Se refina el tema WPF con botones redondeados y Android con tarjetas de borde translúcido.
+- Figma no pudo guardarse: el plan Starter alcanzó el límite de llamadas MCP. Las pantallas antiguas siguen siendo el estado real del archivo.
+- El chat sigue pendiente de implementación real; la interoperabilidad física Android↔Windows no está validada.

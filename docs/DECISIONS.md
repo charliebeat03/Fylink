@@ -14,7 +14,7 @@
 | D-010 | SHA-256 | Confirmada | Hash completo antes de publicar. |
 | D-011 | SQLite local | Propuesta | Historial y preferencias. |
 | D-012 | Certificado local + TLS mutuo + SAS | Diseño v1 | Pinning tras confirmación visual; validar interoperabilidad. |
-| D-013 | Identidad visual navy/azul/menta | Borrador | Pendiente de aprobación. |
+| D-013 | Identidad visual navy/azul/menta con superficies Liquid Glass | En integración | SVG maestros conectados a iconos Android/Windows; revisión visual final pendiente. |
 | D-014 | Límite de frame de control 1 MiB | Confirmada | Chunk binario 256 KiB. |
 | D-015 | Reanudación fuera del MVP | Confirmada | Diseñar offsets, no implementarlos aún. |
 
