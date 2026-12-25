@@ -30,8 +30,11 @@ Si el broadcast no descubre el otro equipo, introduce su IP y el puerto TCP 4382
 - Todavía no hay QR, carpetas completas, colas, pausa/reanudación ni cancelación dentro de una transferencia.
 - La prueba automatizada verifica el protocolo por separado en Dart y C#; la interoperabilidad física Android↔Windows debe comprobarse en una red real antes de publicar una versión estable.
 
-## Si no conecta
+## Si los equipos se encuentran, pero no conectan
+El descubrimiento usa UDP 43822, mientras que el emparejamiento abre TCP/TLS por el puerto 43821. Que un equipo aparezca en la lista no significa que Windows permita la conexión TCP.
+
 - Comprueba que ambos equipos están en la misma red y que Windows permite Fylink en el firewall de red privada.
+- Si el aviso del firewall no aparece, permite conexiones entrantes TCP 43821 y UDP 43822 para Fylink en redes privadas.
 - Desactiva temporalmente VPN o aislamiento de clientes del punto de acceso.
 - Prueba la IP local del equipo remoto con el puerto 43821.
 - No aceptes una conexión si el código SAS no coincide.

@@ -12,7 +12,8 @@
 - [x] Contrato de metadatos obligatorio en pair_begin.
 - [x] UUID persistente independiente del fingerprint en ambas plataformas, base para detectar rotación de certificados.
 - [x] Integrar handshake y pinning con sockets TLS reales.
-- [ ] Aprobar icono y completar pantallas Figma.
+- [x] Integrar icono en APK Android y EXE Windows mediante CI.
+- [ ] Aprobar visualmente la marca y completar pantallas Figma (límite de Figma Starter alcanzado).
 
 ## P1: conectividad
 - [x] Primitivas TCP/TLS y discovery LAN UDP broadcast.
@@ -27,6 +28,8 @@
 - [x] Integrar discovery, listener TLS y conexión manual IP:puerto en la interfaz Windows.
 - [x] Añadir conexión manual IP:puerto en Android y Windows.
 - [ ] Añadir conexión mediante QR.
+- [x] Añadir errores por etapa y timeout TCP/TLS en Windows.
+- [ ] Validar puertos TCP 43821/UDP 43822 y firewall en dispositivos reales.
 - [x] Añadir permisos Android de red local al manifiesto generado por CI.
 - [ ] Validar compatibilidad de red en Android 8+ y multicast lock en equipos reales.
 
@@ -49,7 +52,9 @@
 - [ ] Chat local.
 - [ ] Colas, carpetas, conflictos y recuperación.
 - [ ] Pausa/reanudación segura.
-- [ ] Diagnóstico, instaladores y releases.
+- [x] Pantalla Ajustes Android con diagnóstico IPv4 y guía de conexión.
+- [ ] Diagnóstico avanzado Windows.
+- [ ] Chat local real, historial persistente y releases estables.
 
 ## Proceso
 - [x] Cadencia de 2-3 iteraciones por actualización, documentación en cada lote y CI revisado antes de informar, registrada en `WORKING_METHOD.md`.
