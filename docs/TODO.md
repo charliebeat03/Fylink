@@ -49,7 +49,9 @@
 
 ## P3: producto
 - [ ] Historial local persistente.
-- [ ] Chat local.
+- [x] Especificación de chat local v1 (docs/CHAT_PROTOCOL.md).
+- [ ] Router único de frames y chat local funcional en Android/Windows.
+- [ ] Persistencia local de mensajes y adjuntos en la conversación.
 - [ ] Colas, carpetas, conflictos y recuperación.
 - [ ] Pausa/reanudación segura.
 - [x] Pantalla Ajustes Android con diagnóstico IPv4 y guía de conexión.

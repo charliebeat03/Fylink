@@ -176,3 +176,9 @@
 - Se refina el tema WPF con botones redondeados y Android con tarjetas de borde translúcido.
 - Figma no pudo guardarse: el plan Starter alcanzó el límite de llamadas MCP. Las pantallas antiguas siguen siendo el estado real del archivo.
 - El chat sigue pendiente de implementación real; la interoperabilidad física Android↔Windows no está validada.
+
+
+## Iteración 34 - contrato de chat local
+- Se especifica el chat privado por dispositivo en docs/CHAT_PROTOCOL.md: mensajes de texto, acuses, límites, estados de entrega, deduplicación y adjuntos como transferencias existentes.
+- Se fija como requisito un router único por sesión: ningún chat ni transferencia puede abrir un segundo lector sobre el mismo socket TLS.
+- Esto es especificación, no una función implementada. La UI de chat y el transporte multiplexado siguen pendientes.
