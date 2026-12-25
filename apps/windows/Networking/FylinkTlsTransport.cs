@@ -34,11 +34,15 @@ namespace Fylink.Windows.Networking {
       ThrowIfDisposed();
       TcpClient client = await listener.AcceptTcpClientAsync().ConfigureAwait(false);
       try {
-        cancellationToken.ThrowIfCancellationRequested();
-        var ssl = new SslStream(client.GetStream(), false);
-        await ssl.AuthenticateAsServerAsync(identity.Certificate, false,
-          SslProtocols.Tls12, false).ConfigureAwait(false);
-        return ssl;
+        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)) {
+          timeout.CancelAfter(TimeSpan.FromSeconds(15));
+          using (timeout.Token.Register(() => client.Close())) {
+            var ssl = new SslStream(client.GetStream(), false);
+            await ssl.AuthenticateAsServerAsync(identity.Certificate, false,
+              SslProtocols.Tls12, false).ConfigureAwait(false);
+            return ssl;
+          }
+        }
       } catch {
         client.Close();
         throw;
@@ -53,11 +57,14 @@ namespace Fylink.Windows.Networking {
       if (validatePeer == null) throw new ArgumentNullException(nameof(validatePeer));
       var client = new TcpClient();
       try {
-        using (cancellationToken.Register(() => client.Close())) {
-          await client.ConnectAsync(host, port).ConfigureAwait(false);
-          var ssl = new SslStream(client.GetStream(), false, validatePeer);
-          await ssl.AuthenticateAsClientAsync(host, null, SslProtocols.Tls12, false).ConfigureAwait(false);
-          return ssl;
+        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)) {
+          timeout.CancelAfter(TimeSpan.FromSeconds(10));
+          using (timeout.Token.Register(() => client.Close())) {
+            await client.ConnectAsync(host, port).ConfigureAwait(false);
+            var ssl = new SslStream(client.GetStream(), false, validatePeer);
+            await ssl.AuthenticateAsClientAsync(host, null, SslProtocols.Tls12, false).ConfigureAwait(false);
+            return ssl;
+          }
         }
       } catch {
         client.Close();

@@ -4,6 +4,8 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Microsoft.Win32;
 using System.Net.Security;
+using System.Net.Sockets;
+using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
@@ -97,7 +99,7 @@ namespace Fylink.Windows {
           _ = HandleIncoming(stream, token);
         } catch (Exception ex) {
           if (token.IsCancellationRequested) break;
-          await Dispatcher.InvokeAsync(() => StatusText.Text = "No se pudo aceptar una conexión: " + ex.Message);
+          await Dispatcher.InvokeAsync(() => StatusText.Text = ex is AuthenticationException ? "Un equipo alcanzó Fylink, pero falló la negociación TLS. Revisa que ambas versiones estén actualizadas." : "Error aceptando conexión: " + ex.Message);
         }
       }
     }
@@ -157,8 +159,19 @@ namespace Fylink.Windows {
       } catch (Exception ex) {
         if (stream != null) stream.Dispose();
         StatusText.Text = "No se pudo conectar con " + label + ".";
-        MessageBox.Show(this, ex.Message, "Fylink", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show(this, ex.Message + Environment.NewLine + Environment.NewLine + ConnectionTroubleshooting(ex),
+          "Fylink · Diagnóstico", MessageBoxButton.OK, MessageBoxImage.Warning);
       }
+    }
+
+    private static string ConnectionTroubleshooting(Exception error) {
+      if (error is SocketException)
+        return "El equipo fue descubierto, pero no se pudo abrir TCP. Comprueba que Windows Firewall permita Fylink en redes privadas y que TCP 43821 esté disponible. Desactiva VPN o aislamiento de clientes del hotspot.";
+      if (error is AuthenticationException)
+        return "El socket se abrió, pero no se completó TLS. Cierra y vuelve a abrir Fylink en ambos equipos y comprueba que usan la misma versión.";
+      if (error is TimeoutException || error is OperationCanceledException)
+        return "La operación agotó el tiempo de espera. Comprueba la señal Wi-Fi, el hotspot y que ambos equipos sigan en la misma red.";
+      return "Si el otro equipo aparece en la lista, el descubrimiento UDP funciona. La conexión usa TCP 43821 y el descubrimiento UDP 43822. Revisa el Firewall de Windows para redes privadas.";
     }
 
     private void AddSession(System.IO.Stream stream, PairingSessionGate gate, string name) {
