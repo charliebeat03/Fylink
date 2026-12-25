@@ -14,18 +14,37 @@ on:
       - '.github/workflows/build-apps.yml'
   workflow_dispatch:
 jobs:
-  android:
+  brand-assets:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate shared PNG and ICO assets
+        run: |
+          python -m pip install cairosvg pillow
+          python tools/generate-brand-assets.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fylink-brand-assets
+          path: assets/brand/generated/
+          if-no-files-found: error
+  android:
+    needs: brand-assets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fylink-brand-assets
+          path: assets/brand/generated/
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Generate Fylink brand exports
+      - name: Copy shared Android brand exports
         run: |
-          python -m pip install cairosvg pillow
-          python tools/generate-brand-assets.py
           mkdir -p apps/android/assets/brand
           cp assets/brand/generated/fylink-512.png apps/android/assets/brand/fylink-512.png
           cp assets/brand/generated/fylink-48.png apps/android/assets/brand/fylink-48.png
@@ -130,17 +149,15 @@ jobs:
           path: apps/android/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
   windows:
+    needs: brand-assets
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: microsoft/setup-msbuild@v2
-      - uses: actions/setup-python@v5
+      - uses: actions/download-artifact@v4
         with:
-          python-version: '3.12'
-      - name: Generate Windows brand assets
-        run: |
-          python -m pip install cairosvg pillow
-          python tools/generate-brand-assets.py
+          name: fylink-brand-assets
+          path: assets/brand/generated/
+      - uses: microsoft/setup-msbuild@v2
       - name: Build WPF app
         run: msbuild apps/windows/Fylink.Windows.csproj /p:Configuration=Release /p:RestoreIgnoreFailedSources=true
       - name: Build Windows transfer integration tests
