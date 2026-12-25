@@ -1,0 +1,29 @@
+name: Generate brand assets
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "assets/brand/**"
+      - "tools/generate-brand-assets.py"
+      - ".github/workflows/brand-assets.yml"
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image tooling
+        run: python -m pip install cairosvg pillow
+      - name: Generate Android, Windows and UI exports
+        run: python tools/generate-brand-assets.py
+      - name: Upload generated icons
+        uses: actions/upload-artifact@v4
+        with:
+          name: fylink-brand-assets
+          path: assets/brand/generated/
+          if-no-files-found: error
+          retention-days: 30

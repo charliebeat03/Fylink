@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "errors": [
+    {
+      "code": "VERSION_UNSUPPORTED",
+      "retryable": false,
+      "userMessage": "Esta versión de Fylink no es compatible con el otro dispositivo."
+    },
+    {
+      "code": "AUTHENTICATION_FAILED",
+      "retryable": false,
+      "userMessage": "No se pudo verificar la identidad del dispositivo."
+    },
+    {
+      "code": "PAIRING_REQUIRED",
+      "retryable": false,
+      "userMessage": "Debes emparejar este dispositivo antes de continuar."
+    },
+    {
+      "code": "PAIRING_MISMATCH",
+      "retryable": false,
+      "userMessage": "Los códigos de seguridad no coinciden."
+    },
+    {
+      "code": "PEER_REVOKED",
+      "retryable": false,
+      "userMessage": "Este dispositivo ya no está autorizado."
+    },
+    {
+      "code": "INVALID_FRAME",
+      "retryable": false,
+      "userMessage": "Se recibió información de red no válida."
+    },
+    {
+      "code": "MESSAGE_TOO_LARGE",
+      "retryable": false,
+      "userMessage": "El mensaje supera el tamaño permitido."
+    },
+    {
+      "code": "INVALID_MESSAGE",
+      "retryable": false,
+      "userMessage": "El otro dispositivo envió un mensaje no válido."
+    },
+    {
+      "code": "TRANSFER_REJECTED",
+      "retryable": false,
+      "userMessage": "La transferencia fue rechazada."
+    },
+    {
+      "code": "INSUFFICIENT_SPACE",
+      "retryable": false,
+      "userMessage": "No hay espacio suficiente para recibir el archivo."
+    },
+    {
+      "code": "INVALID_FILE_NAME",
+      "retryable": false,
+      "userMessage": "El nombre del archivo no es válido."
+    },
+    {
+      "code": "TRANSFER_OUT_OF_ORDER",
+      "retryable": false,
+      "userMessage": "Los datos del archivo llegaron fuera de orden."
+    },
+    {
+      "code": "INTEGRITY_FAILED",
+      "retryable": false,
+      "userMessage": "El archivo recibido no superó la verificación de integridad."
+    },
+    {
+      "code": "TRANSFER_CANCELLED",
+      "retryable": true,
+      "userMessage": "La transferencia fue cancelada."
+    },
+    {
+      "code": "IO_ERROR",
+      "retryable": true,
+      "userMessage": "No se pudo leer o guardar el archivo."
+    },
+    {
+      "code": "TIMEOUT",
+      "retryable": true,
+      "userMessage": "La conexión tardó demasiado en responder."
+    },
+    {
+      "code": "PEER_UNAVAILABLE",
+      "retryable": true,
+      "userMessage": "El dispositivo ya no está disponible."
+    },
+    {
+      "code": "INTERNAL_ERROR",
+      "retryable": false,
+      "userMessage": "Ocurrió un error interno."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "type": "hello",
+  "id": "b76b8c7c-8a8a-4d4f-8f5e-7e9d10a1c001",
+  "body": {
+    "deviceId": "b1d2e3f4-1111-4222-8333-123456789abc",
+    "displayName": "Laptop de casa",
+    "platform": "windows",
+    "protocolMin": 1,
+    "protocolMax": 1,
+    "capabilities": [
+      "chat",
+      "file-transfer",
+      "sha256"
+    ],
+    "certificateFingerprint": "sha256:REPLACE_WITH_64_HEX_CHARACTERS"
+  }
+}

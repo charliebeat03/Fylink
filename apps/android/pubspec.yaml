@@ -1,0 +1,31 @@
+name: fylink
+description: Transferencia local y privada entre Android y Windows.
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  basic_utils: ^5.8.2
+  crypto: ^3.0.6
+  flutter_secure_storage: ^9.2.4
+  file_picker: ^8.1.7
+  pointycastle: ^4.0.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/brand/fylink-512.png
+  min_sdk_android: 26
+  adaptive_icon_background: '#071329'
+  adaptive_icon_foreground: assets/brand/fylink-symbol-512.png
