@@ -284,8 +284,8 @@ class _DevicesPageState extends State<DevicesPage> {
       appBar: AppBar(
         title: Row(children: [
           Image.asset('assets/brand/fylink-48.png', width: 30, height: 30, fit: BoxFit.contain),
-          SizedBox(width: 9),
-          Text('Fylink', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: .3)),
+          const SizedBox(width: 9),
+          const Text('Fylink', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: .3)),
         ]),
         actions: [IconButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsPage(networkRunning: _running, discoveredCount: _devices.length, pairedCount: _pairedCount))), icon: const Icon(Icons.settings_outlined), tooltip: 'Ajustes')],
       ),
